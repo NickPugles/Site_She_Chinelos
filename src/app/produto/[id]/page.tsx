@@ -60,7 +60,8 @@ export default async function Page(props: PageProps<"/produto/[id]">) {
             src={produto.imagem}
             alt={produto.nome}
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(max-width: 768px) 100vw, 50vw"
             className="object-cover"
           />
