@@ -33,6 +33,21 @@ npm run lint       # ESLint (flat config)
 npm run typecheck  # tsc --noEmit
 ```
 
+## Docker
+
+```bash
+cp .env.example .env        # opcional: os defaults já funcionam
+docker compose up --build   # sobe app (localhost:3000) + PostgreSQL (localhost:5432)
+```
+
+O `Dockerfile` é multi-stage (`deps` → `build` → `runtime`), usa `output: "standalone"`
+do Next.js e roda como usuário não-root. O PostgreSQL persiste os dados no volume
+nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
+[.env.example](.env.example).
+
+> A aplicação ainda não lê o banco: `DATABASE_URL` é provisionado e documentado
+> como preparação para a camada de persistência.
+
 ## Rotas
 
 | Rota              | Descrição                                                       |
