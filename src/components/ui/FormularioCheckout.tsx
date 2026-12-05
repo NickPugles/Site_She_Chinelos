@@ -9,7 +9,6 @@ import {
   CAMPOS_CLIENTE,
   CAMPOS_ENDERECO,
   FORMAS_PAGAMENTO,
-  gerarNumeroPedido,
   validarCheckout,
   type DadosCheckout,
 } from "@/lib/checkout";
@@ -25,6 +24,13 @@ interface Confirmacao {
   total: number;
 }
 
+type RespostaPedido = {
+  numero?: string;
+  total?: number;
+  erro?: string;
+  erros?: Record<string, string>;
+};
+
 export function FormularioCheckout() {
   const { itens, limpar } = useCarrinho();
   const [valores, setValores] = useState<DadosCheckout>(() =>
@@ -32,6 +38,8 @@ export function FormularioCheckout() {
   );
   const [erros, setErros] = useState<Record<string, string>>({});
   const [pagamento, setPagamento] = useState<string>(FORMAS_PAGAMENTO[0].valor);
+  const [enviando, setEnviando] = useState(false);
+  const [falha, setFalha] = useState<string | null>(null);
   const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
 
   const subtotal = itens.reduce((soma, item) => soma + item.preco * item.qtd, 0);
@@ -48,7 +56,7 @@ export function FormularioCheckout() {
     });
   }
 
-  function finalizar(evento: FormEvent<HTMLFormElement>) {
+  async function finalizar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
 
     const problemas = validarCheckout(valores);
@@ -57,9 +65,42 @@ export function FormularioCheckout() {
       return;
     }
 
-    setConfirmacao({ numero: gerarNumeroPedido(), total: subtotal + frete });
-    limpar();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setEnviando(true);
+    setFalha(null);
+
+    try {
+      const resposta = await fetch("/api/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dados: valores,
+          pagamento,
+          itens: itens.map(({ id, tamanho, qtd }) => ({ id, tamanho, qtd })),
+        }),
+      });
+
+      const corpo: RespostaPedido | null = await resposta
+        .json()
+        .catch(() => null);
+
+      if (
+        resposta.status === 201 &&
+        typeof corpo?.numero === "string" &&
+        typeof corpo.total === "number"
+      ) {
+        setConfirmacao({ numero: corpo.numero, total: corpo.total });
+        limpar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      setErros(corpo?.erros ?? {});
+      setFalha(corpo?.erro ?? "Não foi possível confirmar o pedido.");
+    } catch {
+      setFalha("A loja não respondeu. Tente confirmar o pedido de novo.");
+    } finally {
+      setEnviando(false);
+    }
   }
 
   if (confirmacao) {
@@ -81,8 +122,14 @@ export function FormularioCheckout() {
           em {pagamento.toLowerCase()}).
         </p>
         <Link
+          href={`/pedido/${confirmacao.numero}`}
+          className="me-3 rounded-full bg-rosa px-8 py-2.5 font-semibold text-white transition-colors hover:bg-rosa-escuro"
+        >
+          Ver meu pedido
+        </Link>
+        <Link
           href="/"
-          className="rounded-full bg-rosa px-8 py-2.5 font-semibold text-white transition-colors hover:bg-rosa-escuro"
+          className="rounded-full border-2 border-rosa px-8 py-2.5 font-semibold text-rosa-escuro transition-colors hover:bg-rosa-claro"
         >
           Voltar à loja
         </Link>
@@ -191,11 +238,18 @@ export function FormularioCheckout() {
 
               <hr className="mb-2 border-neutral-200" />
 
+              {falha && (
+                <p role="alert" className="mb-3 text-sm text-red-600">
+                  {falha}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full rounded-full bg-rosa py-3 text-lg font-semibold text-white transition-colors hover:bg-rosa-escuro"
+                disabled={enviando}
+                className="w-full rounded-full bg-rosa py-3 text-lg font-semibold text-white transition-colors hover:bg-rosa-escuro disabled:cursor-not-allowed disabled:opacity-60"
               >
-                ✅ Confirmar pedido
+                {enviando ? "Confirmando…" : "✅ Confirmar pedido"}
               </button>
 
               <Link

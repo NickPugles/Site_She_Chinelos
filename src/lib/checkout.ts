@@ -122,6 +122,8 @@ export function validarCheckout(dados: DadosCheckout): Record<string, string> {
   return erros;
 }
 
+export const NUMERO_PEDIDO = /^SC\d{6}$/;
+
 export function gerarNumeroPedido(): string {
   return `SC${Math.floor(100000 + Math.random() * 900000)}`;
 }

@@ -35,6 +35,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-she_chinelos}
     volumes:
       - dados-postgres:/var/lib/postgresql/data
+      # Volume recém-criado: o Postgres aplica o esquema no primeiro boot.
+      # Para um volume que já existe, use `npm run db:migrate`.
+      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-she} -d ${POSTGRES_DB:-she_chinelos}"]
       interval: 5s
