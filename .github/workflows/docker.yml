@@ -2,7 +2,9 @@ name: docker
 
 on:
   push:
-    branches: [feat/migracao-nextjs]
+    branches: [feat/migracao-nextjs, main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -51,6 +53,41 @@ jobs:
           uid=$(docker compose exec -T app id -u)
           echo "uid da app: $uid"
           [ "$uid" != "0" ] || exit 1
+
+      - name: Verifica que os dados sobrevivem a recriar os containers
+        run: |
+          docker compose exec -T postgres psql -U she -d she_chinelos -v ON_ERROR_STOP=1 \
+            -c "CREATE TABLE IF NOT EXISTS teste_persistencia (id serial PRIMARY KEY, criado_em timestamptz NOT NULL DEFAULT now());" \
+            -c "INSERT INTO teste_persistencia DEFAULT VALUES;"
+
+          # down sem -v: destroi os containers e mantem o volume dados-postgres.
+          docker compose down
+          docker compose up -d
+
+          for i in $(seq 1 60); do
+            if docker compose exec -T postgres pg_isready -U she -d she_chinelos >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          # A stack inteira tem de voltar de pe depois de recriar.
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000 || true)
+            if [ "$code" = "200" ]; then
+              echo "app respondeu 200 apos recriar (tentativa $i)"
+              break
+            fi
+            sleep 2
+            if [ "$i" = "60" ]; then
+              echo "app nao voltou a responder apos recriar"
+              exit 1
+            fi
+          done
+
+          total=$(docker compose exec -T postgres psql -U she -d she_chinelos -tAc "SELECT count(*) FROM teste_persistencia;")
+          echo "linhas apos recriar os containers: $total"
+          [ "$total" -ge 1 ]
 
       - name: Estado final
         if: always()
