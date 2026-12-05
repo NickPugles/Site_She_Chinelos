@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { VistaCheckout } from "@/components/ui/VistaCheckout";
+import { FormularioCheckout } from "@/components/ui/FormularioCheckout";
 
 export const metadata: Metadata = {
   title: "Finalizar Compra",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10">
-      <VistaCheckout />
+      <FormularioCheckout />
     </main>
   );
 }

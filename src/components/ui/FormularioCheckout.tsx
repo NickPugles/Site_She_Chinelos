@@ -15,6 +15,7 @@ import {
 } from "@/lib/checkout";
 import { cn } from "@/lib/utils";
 import { CampoFormulario } from "./CampoFormulario";
+import { EstadoVazio } from "./EstadoVazio";
 import { ResumoCarrinho } from "./ResumoCarrinho";
 
 const TODOS_OS_CAMPOS = [...CAMPOS_CLIENTE, ...CAMPOS_ENDERECO];
@@ -86,6 +87,15 @@ export function FormularioCheckout() {
           Voltar à loja
         </Link>
       </div>
+    );
+  }
+
+  if (itens.length === 0) {
+    return (
+      <EstadoVazio
+        titulo="Não há nada para finalizar"
+        descricao="Adicione produtos ao carrinho antes de finalizar a compra."
+      />
     );
   }
 
