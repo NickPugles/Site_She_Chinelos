@@ -34,6 +34,17 @@ npm run start      # serve o build de produção
 npm run lint       # ESLint (flat config)
 npm run typecheck  # tsc --noEmit
 npm run db:migrate # aplica src/db/schema.sql no banco de DATABASE_URL
+
+# Prisma ORM 8 (camada de contrato, migrações e dados de exemplo)
+npm run prisma:emit        # contract emit -> contract.json + contract.d.ts
+npm run prisma:format      # formata src/prisma/contract.prisma
+npm run migration:plan     # planeja uma migration em migrations/app
+npm run db:migrate:prisma  # aplica as migrations do Prisma
+npm run db:sign            # registra o contrato num banco já existente
+npm run db:verify          # confere assinatura e schema do banco
+npm run db:schema          # mostra o schema lido do banco
+npm run seed               # cria 5 pedidos fictícios (idempotente)
+npm run verificar:prisma   # consulta os pedidos do seed e valida os totais
 ```
 
 ## Docker
@@ -53,6 +64,51 @@ nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
 > volume já sobe com as tabelas `pedidos` e `pedido_itens`. Para um banco que já
 > existe (ou um Postgres fora do compose), rode `npm run db:migrate`.
 
+## Prisma ORM 8
+
+O projeto também mantém um contrato Prisma 8 para as **mesmas tabelas de
+pedidos** — não há agendamento, departamento ou sala. A aplicação continua
+usando `src/lib/db.ts` (Postgres.js) em produção; o Prisma entra como camada de
+contrato, migração versionada, seed e verificação.
+
+```bash
+# Depois de editar src/prisma/contract.prisma:
+npm run prisma:format
+npm run prisma:emit
+npm run migration:plan -- --name descricao_da_mudanca
+npm run db:migrate:prisma
+npm run db:verify
+
+# Dados de exemplo e checagem por query (DATABASE_URL apontando para o banco):
+npm run seed
+npm run verificar:prisma
+```
+
+Na primeira vez, `migration plan` parte de um banco vazio e escreve a migration
+inicial em `migrations/app/`. Num banco que já tem as tabelas criadas pelo
+`src/db/schema.sql`, use `npm run db:sign` (uma vez) para registrar o contrato
+atual em vez de aplicar a migration inicial; depois disso `db verify` passa a
+valer para esse banco.
+
+O Prisma 8 não tem `prisma migrate dev`, `prisma db seed`, `prisma studio` nem
+`@prisma/client`: os equivalentes aqui são `migration plan` + `db migrate`,
+`npm run seed` e o cliente gerado em `src/prisma/db.ts` a partir de
+`contract.json`/`contract.d.ts` (ambos versionados).
+
+Durante `prisma:emit`, avisos `PN_EXACT_NAME_BODY_COMPARISON` são esperados: as
+constraints `map:` e os `@@check` foram copiados do esquema SQL existente, e o
+Prisma compara o texto dessas expressões byte a byte.
+
+A CI (`.github/workflows/docker.yml`) também cobre essa camada: depois de
+confirmar que os dados sobrevivem a recriar os containers, ela emite o contrato,
+confere que `contract.json`/`contract.d.ts` estão atualizados, assina e verifica
+o banco do compose, roda o seed duas vezes (para provar idempotência) e executa a
+verificação por query.
+
+As URLs de conexão ficam em `.env` (veja `.env.example`); o mesmo `DATABASE_URL`
+serve para a aplicação, a CLI e o seed. Ao rodar os comandos fora do compose,
+use `localhost` em vez do nome do serviço `postgres`.
+
 ## Rotas
 
 | Rota              | Descrição                                                       |
@@ -68,6 +124,8 @@ nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
 ## Estrutura do projeto
 
 ```
+├── migrations/app/            # Migrations versionadas pelo Prisma 8
+├── prisma.config.ts           # Contrato, banco e diretório de migrations do Prisma
 ├── public/imagens/            # Fotos dos produtos servidas pelo next/image
 ├── scripts/migrar.mjs         # Aplica src/db/schema.sql (npm run db:migrate)
 ├── src/app/
@@ -86,6 +144,8 @@ nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
 │   └── ui/                    # Componentes reutilizáveis (carrossel, cards,
 │                              # tabela do carrinho, formulário, toast, ...)
 ├── src/db/schema.sql          # Tabelas pedidos e pedido_itens (idempotente)
+├── src/prisma/                # contract.prisma, contract.json, contract.d.ts,
+│                              # db.ts, seed.ts, verificar.ts
 └── src/lib/                   # catalogo.ts, carrinho.ts, carrinho-context.tsx,
                                # checkout.ts, db.ts, pedidos.ts, utils.ts
 ```
@@ -98,7 +158,9 @@ nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
 - **Pedidos**: PostgreSQL. O esquema está em `src/db/schema.sql`, o client em
   `src/lib/db.ts` (lê `DATABASE_URL`) e toda consulta em `src/lib/pedidos.ts`.
   Os nomes e preços gravados vêm do catálogo, não do navegador; valores monetários
-  são `integer` em centavos.
+  são `integer` em centavos. O mesmo modelo está descrito em
+  `src/prisma/contract.prisma` para as ferramentas do Prisma 8; o seed também
+  busca nomes e preços no catálogo.
 
 ## Tecnologias
 
@@ -108,3 +170,4 @@ nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
 - [Tailwind CSS v4](https://tailwindcss.com)
 - [ESLint 9](https://eslint.org) com flat config (`eslint-config-next`)
 - [PostgreSQL 17](https://www.postgresql.org) com [Postgres.js](https://github.com/porsager/postgres)
+- [Prisma ORM 8](https://www.prisma.io) (contrato, migrations, seed e verificação)

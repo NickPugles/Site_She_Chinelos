@@ -177,6 +177,16 @@ jobs:
           echo "/api/pedidos/$NUMERO_PEDIDO_CI apos recriar -> $code"
           [ "$code" = "200" ] || exit 1
 
+      - name: Valida contrato, assinatura e seed do Prisma 8
+        run: |
+          npm run prisma:emit
+          git diff --exit-code -- src/prisma/contract.json src/prisma/contract.d.ts
+          npm run db:sign
+          npm run db:verify
+          npm run seed
+          npm run seed
+          npm run verificar:prisma
+
       - name: Estado final
         if: always()
         run: docker compose ps

@@ -1,0 +1,53 @@
+// use prisma-8
+
+// Contrato Prisma 8 das mesmas tabelas de pedidos já usadas pela aplicação.
+// Os nomes físicos (map:) preservam o esquema de src/db/schema.sql; os valores
+// monetários continuam sendo integer em centavos.
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model Pedido {
+  id               BigInt(as: number)     @id(map: "pedidos_pkey") @default(autoincrement())
+  numero           String                 @unique(map: "pedidos_numero_key")
+  nome             String
+  email            String
+  telefone         String
+  cep              String
+  rua              String
+  numeroEndereco   String                 @map("numero_endereco")
+  complemento      String                 @default("")
+  bairro           String
+  cidade           String
+  uf               String
+  pagamento        String
+  subtotalCentavos Int                    @map("subtotal_centavos")
+  freteCentavos    Int                    @map("frete_centavos")
+  totalCentavos    Int                    @map("total_centavos")
+  criadoEm         DateTime(precision: 6) @default(now()) @map("criado_em")
+  itens            PedidoItem[]
+
+  @@check(expression: sql`(char_length(uf) = 2)`, map: "pedidos_uf_check")
+  @@check(expression: sql`(subtotal_centavos >= 0)`, map: "pedidos_subtotal_centavos_check")
+  @@check(expression: sql`(frete_centavos >= 0)`, map: "pedidos_frete_centavos_check")
+  @@check(expression: sql`(total_centavos >= 0)`, map: "pedidos_total_centavos_check")
+  @@index([sort(criadoEm, Desc)], map: "pedidos_criado_em_idx")
+  @@map("pedidos")
+}
+
+model PedidoItem {
+  id            BigInt(as: number)  @id(map: "pedido_itens_pkey") @default(autoincrement())
+  pedidoId      BigInt(as: number)  @map("pedido_id")
+  pedido        Pedido              @relation(fields: [pedidoId], references: [id], onDelete: Cascade, map: "pedido_itens_pedido_id_fkey", index: false)
+  produtoId     String              @map("produto_id")
+  nome          String
+  tamanho       Int(storage: int2)?
+  precoCentavos Int                 @map("preco_centavos")
+  qtd           Int
+
+  @@check(expression: sql`(preco_centavos >= 0)`, map: "pedido_itens_preco_centavos_check")
+  @@check(expression: sql`(qtd > 0)`, map: "pedido_itens_qtd_check")
+  @@index([pedidoId], map: "pedido_itens_pedido_id_idx")
+  @@map("pedido_itens")
+}
