@@ -1,7 +1,12 @@
 import "dotenv/config";
-import { buscarProduto, type Tamanho } from "../lib/catalogo";
+import { readFileSync } from "node:fs";
+import type { ProdutoInicial, Tamanho } from "../lib/catalogo";
 import { calcularFrete } from "../lib/carrinho";
 import { db } from "./db";
+
+const CATALOGO_INICIAL = JSON.parse(
+  readFileSync(new URL("../db/catalogo-inicial.json", import.meta.url), "utf8"),
+) as ProdutoInicial[];
 
 type ItemSeed = {
   id: string;
@@ -117,11 +122,40 @@ const PEDIDOS: PedidoSeed[] = [
   },
 ];
 
-function paraCentavos(reais: number): number {
-  return Math.round(reais * 100);
+const PRODUTOS_INICIAIS = new Map(CATALOGO_INICIAL.map((p) => [p.id, p]));
+
+async function sincronizarProdutos(): Promise<void> {
+  for (const produto of CATALOGO_INICIAL) {
+    const existente = await db.orm.public.Produto.first({ id: produto.id });
+    if (existente) continue;
+
+    await db.orm.public.Produto.create({
+      id: produto.id,
+      sku: produto.sku,
+      slug: produto.slug,
+      nome: produto.nome,
+      precoCentavos: produto.precoCentavos,
+      precoAntigoCentavos: produto.precoAntigoCentavos,
+      imagem: produto.imagem,
+      galeria: produto.galeria,
+      tag: produto.tag,
+      categoria: produto.categoria,
+      colecao: produto.colecao,
+      avaliacaoDecimas: produto.avaliacaoDecimas,
+      totalAvaliacoes: produto.totalAvaliacoes,
+      maisVendido: produto.maisVendido,
+      lancamento: produto.lancamento,
+      oferta: produto.oferta,
+      descricaoCurta: produto.descricaoCurta,
+      descricaoLonga: produto.descricaoLonga,
+      materiais: produto.materiais,
+      cores: produto.cores,
+    });
+  }
 }
 
 async function semear(): Promise<void> {
+  await sincronizarProdutos();
   let criados = 0;
 
   for (const pedido of PEDIDOS) {
@@ -134,8 +168,24 @@ async function semear(): Promise<void> {
       continue;
     }
 
+    let usuario = await db.orm.public.Usuario.first({ email: pedido.email });
+    if (!usuario) {
+      usuario = await db.orm.public.Usuario.create({
+        nome: pedido.nome,
+        email: pedido.email,
+        telefone: pedido.telefone,
+        cep: pedido.cep,
+        rua: pedido.rua,
+        numeroEndereco: pedido.numeroEndereco,
+        complemento: pedido.complemento,
+        bairro: pedido.bairro,
+        cidade: pedido.cidade,
+        uf: pedido.uf,
+      });
+    }
+
     const itens = pedido.itens.map((item) => {
-      const produto = buscarProduto(item.id);
+      const produto = PRODUTOS_INICIAIS.get(item.id);
       if (!produto) {
         throw new Error(`Produto ${item.id} não está no catálogo.`);
       }
@@ -144,7 +194,7 @@ async function semear(): Promise<void> {
         produtoId: produto.id,
         nome: produto.nome,
         tamanho: item.tamanho,
-        precoCentavos: paraCentavos(produto.preco),
+        precoCentavos: produto.precoCentavos,
         qtd: item.qtd,
       };
     });
@@ -153,11 +203,12 @@ async function semear(): Promise<void> {
       (soma, item) => soma + item.precoCentavos * item.qtd,
       0,
     );
-    const freteCentavos = paraCentavos(calcularFrete(subtotalCentavos / 100));
+    const freteCentavos = Math.round(calcularFrete(subtotalCentavos / 100) * 100);
 
     await db.transaction(async (tx) => {
       await tx.orm.public.Pedido.create({
         numero: pedido.numero,
+        usuarioId: usuario.id,
         nome: pedido.nome,
         email: pedido.email,
         telefone: pedido.telefone,
@@ -184,6 +235,15 @@ async function semear(): Promise<void> {
           ),
       });
     });
+
+    for (const item of itens) {
+      const produto = await db.orm.public.Produto.first({ id: item.produtoId });
+      if (produto && produto.usuarioId === null) {
+        await db.orm.public.Produto.where({ id: item.produtoId }).updateFirst({
+          usuarioId: usuario.id,
+        });
+      }
+    }
 
     criados++;
     console.log(`${pedido.numero} criado com ${itens.length} item(ns).`);

@@ -12,8 +12,9 @@ A **She Chinelos** é uma loja fictícia de chinelos personalizados "de acordo c
 - 🛒 Carrinho funcional: adicionar, alterar quantidade, remover itens
 - 💾 Carrinho salvo no `localStorage` (persiste entre visitas)
 - 🚚 Barra de progresso para frete grátis (acima de R$ 99,00)
-- ✅ Checkout com validação de formulário e número de pedido
-- 🗄️ Pedido confirmado gravado no PostgreSQL via `DATABASE_URL`
+- ✅ Checkout com validação de formulário, preenchimento de endereço via ViaCEP e número de pedido
+- 🔒 Pedido gravado no PostgreSQL com estoque baixado por variante; pagamento e entrega ficam pendentes até configurar gateway e transportadora (não há aprovação simulada)
+- 🗄️ Usuários, catálogo e pedidos confirmados gravados no PostgreSQL via `DATABASE_URL` (cada produto e cada pedido associados ao comprador)
 - 🔎 Página `/pedido/[numero]` lida do banco, com os valores recalculados no servidor
 - 🧭 Navbar fixa com link ativo por seção e botão "voltar ao topo"
 
@@ -24,7 +25,9 @@ npm install
 npm run dev
 ```
 
-e acesse [http://localhost:3000](http://localhost:3000).
+e acesse [http://localhost:3000](http://localhost:3000). Os scripts `dev` e `start` escutam em `0.0.0.0:3000`, permitindo acesso pela rede local (por exemplo `http://192.168.0.155:3000`). Se o firewall do Windows bloquear o acesso de outros dispositivos, libere a porta TCP 3000 para o Node.js ou mude a rede Wi-Fi de “Pública” para “Privada” (essa alteração exige privilégios de administrador do sistema).
+
+Ao abrir `/admin` diretamente pela URL, o painel exibe o **login do administrador** (independente do login de cliente). Após autenticar com uma conta de papel `admin`/`gerente`, a página de pedidos oferece filtro por status (`Todos os pedidos`, `Pedidos a fazer`, `Pedidos em andamento`, `Pedidos concluídos`), pesquisa por nome do cliente, visualização completa do pedido e alteração de status diretamente na tabela.
 
 Outros scripts:
 
@@ -34,6 +37,7 @@ npm run start      # serve o build de produção
 npm run lint       # ESLint (flat config)
 npm run typecheck  # tsc --noEmit
 npm run db:migrate # aplica src/db/schema.sql no banco de DATABASE_URL
+npm run admin:promover -- seu@email.com admin # promove um usuário cadastrado no painel
 
 # Prisma ORM 8 (camada de contrato, migrações e dados de exemplo)
 npm run prisma:emit        # contract emit -> contract.json + contract.d.ts
@@ -61,13 +65,14 @@ nomeado `dados-postgres`. As variáveis de ambiente estão documentadas no
 
 > Numa instalação nova o esquema é criado sozinho: o `docker-compose.yml` monta
 > `src/db/schema.sql` em `/docker-entrypoint-initdb.d`, então o primeiro boot do
-> volume já sobe com as tabelas `pedidos` e `pedido_itens`. Para um banco que já
-> existe (ou um Postgres fora do compose), rode `npm run db:migrate`.
+> volume já sobe com as tabelas `usuarios`, `produtos`, `pedidos` e `pedido_itens`.
+> Para popular os 8 produtos iniciais ou atualizar um volume/banco que já existe,
+> rode `npm run db:migrate` (idempotente).
 
 ## Prisma ORM 8
 
-O projeto também mantém um contrato Prisma 8 para as **mesmas tabelas de
-pedidos** — não há agendamento, departamento ou sala. A aplicação continua
+O projeto também mantém um contrato Prisma 8 para as **mesmas tabelas**
+(`usuarios`, `produtos`, `pedidos` e `pedido_itens`). A aplicação continua
 usando `src/lib/db.ts` (Postgres.js) em produção; o Prisma entra como camada de
 contrato, migração versionada, seed e verificação.
 
@@ -109,17 +114,38 @@ As URLs de conexão ficam em `.env` (veja `.env.example`); o mesmo `DATABASE_URL
 serve para a aplicação, a CLI e o seed. Ao rodar os comandos fora do compose,
 use `localhost` em vez do nome do serviço `postgres`.
 
+## Neon (Postgres + Neon Auth)
+
+O projeto está ligado a um projeto Neon via `neon.ts`, `.neon` e variáveis em
+`.env.local` (puxadas por `neon deploy`; nunca commite esse arquivo):
+
+- **Postgres (Lakebase)**: o tráfego da aplicação usa `DATABASE_URL` (pooled) em
+  `src/lib/db.ts`; migrações, seed e CLI usam `DATABASE_URL_UNPOOLED` (direct),
+  que é a recomendação do Neon para DDL e conexões de longa duração. Scripts fora
+  do Next carregam `.env.local` antes de `.env`, na mesma ordem de prioridade do
+  Next.js.
+- **Neon Auth**: `src/lib/auth/server.ts` cria o cliente de servidor com
+  `NEON_AUTH_BASE_URL` e `NEON_AUTH_COOKIE_SECRET`, e
+  `src/app/api/auth/[...path]/route.ts` expõe o proxy same-origin
+  (`/api/auth/get-session`, `/api/auth/sign-up/email`, `/api/auth/sign-in/email`,
+  `/api/auth/sign-out`). Gere o segredo com `openssl rand -base64 32` (32+ chars).
+
+Para aplicar o esquema e popular o banco do Neon:
+`npm run db:migrate && npm run seed && npm run verificar:prisma`.
+
 ## Rotas
 
 | Rota              | Descrição                                                       |
 | ----------------- | --------------------------------------------------------------- |
 | `/`               | Página inicial: carrossel, vitrine de produtos e "Sobre Nós"    |
-| `/produto/[id]`   | Detalhe do produto (`/produto/p1` … `/produto/p8`)               |
+| `/produto/[slug]` | Detalhe do produto por slug SEO (`/produto/chinelo-feminino-floral`); IDs antigos (`/produto/p1`) redirecionam permanentemente |
+| `/api/cep`        | `GET ?cep=00000000` consulta ViaCEP para preencher o endereço    |
 | `/carrinho`       | Carrinho de compras com ajuste de quantidade e resumo do pedido |
 | `/checkout`       | Finalização da compra com validação e número do pedido           |
 | `/pedido/[numero]`| Resumo de um pedido confirmado, lido do PostgreSQL                |
 | `/api/pedidos`    | `POST` grava o pedido no banco e devolve número + total           |
 | `/api/pedidos/[numero]` | `GET` devolve o resumo, sem nome, endereço ou contato       |
+| `/api/auth/[...path]` | Proxy do Neon Auth (`get-session`, `sign-up/email`, `sign-in/email`, `sign-out`) |
 
 ## Estrutura do projeto
 
@@ -132,35 +158,46 @@ use `localhost` em vez do nome do serviço `postgres`.
 │   ├── layout.tsx             # Metadata, providers, navbar, rodapé
 │   ├── globals.css            # Tailwind v4 + tokens do tema (@theme)
 │   ├── page.tsx               # /
-│   ├── produto/[id]/page.tsx  # /produto/[id] (rota estática)
+│   ├── produto/[id]/page.tsx  # /produto/[id] (lê o catálogo do banco)
 │   ├── carrinho/page.tsx      # /carrinho
 │   ├── checkout/page.tsx      # /checkout
 │   ├── pedido/[numero]/page.tsx # /pedido/[numero] (dinâmica, lê o banco)
 │   ├── api/pedidos/route.ts   # POST cria pedido
 │   ├── api/pedidos/[numero]/route.ts # GET lê o resumo
+│   ├── api/auth/[...path]/route.ts # Proxy do Neon Auth
 │   └── not-found.tsx
 ├── src/components/
 │   ├── layout/                # Navbar, Footer, BotaoTopo
 │   └── ui/                    # Componentes reutilizáveis (carrossel, cards,
 │                              # tabela do carrinho, formulário, toast, ...)
-├── src/db/schema.sql          # Tabelas pedidos e pedido_itens (idempotente)
+├── src/lib/auth/server.ts     # Cliente de servidor do Neon Auth
+├── src/db/schema.sql          # Tabelas usuarios, produtos, pedidos e pedido_itens (idempotente)
+├── src/db/catalogo-inicial.json # Semente dos 8 produtos (centavos)
 ├── src/prisma/                # contract.prisma, contract.json, contract.d.ts,
 │                              # db.ts, seed.ts, verificar.ts
 └── src/lib/                   # catalogo.ts, carrinho.ts, carrinho-context.tsx,
-                               # checkout.ts, db.ts, pedidos.ts, utils.ts
+                               # checkout.ts, db.ts, pedidos.ts, produtos.ts,
+                               # usuarios.ts, utils.ts
 ```
 
 ## Onde ficam os dados
 
-- **Produtos e tamanhos**: `src/lib/catalogo.ts` (fonte única de verdade, usada pelo servidor e pelo cliente).
+- **Produtos e tamanhos**: tabela `produtos` no PostgreSQL, lida por
+  `src/lib/produtos.ts`; a semente dos 8 produtos fica em
+  `src/db/catalogo-inicial.json` e é aplicada por `npm run db:migrate`.
+  `src/lib/catalogo.ts` mantém os tipos, `TAMANHOS` e `formatarPreco`.
+- **Usuários**: tabela `usuarios` (dados do comprador, e-mail único). O checkout
+  cria ou atualiza o usuário por e-mail e liga `pedidos.usuario_id` ao comprador;
+  `produtos.usuario_id` associa cada produto ao comprador que o adquiriu primeiro
+  (`ON DELETE SET NULL`).
 - **Carrinho**: `src/lib/carrinho.ts` (persistência em `localStorage`, chave `carrinhoItens`, regras de frete) e `src/lib/carrinho-context.tsx` (Context + `useSyncExternalStore`, seguro para SSR).
 - **Validação do checkout**: `src/lib/checkout.ts`.
 - **Pedidos**: PostgreSQL. O esquema está em `src/db/schema.sql`, o client em
   `src/lib/db.ts` (lê `DATABASE_URL`) e toda consulta em `src/lib/pedidos.ts`.
-  Os nomes e preços gravados vêm do catálogo, não do navegador; valores monetários
+  Os nomes e preços gravados vêm de `produtos`, não do navegador; valores monetários
   são `integer` em centavos. O mesmo modelo está descrito em
   `src/prisma/contract.prisma` para as ferramentas do Prisma 8; o seed também
-  busca nomes e preços no catálogo.
+  usa a semente de produtos e cria os compradores.
 
 ## Tecnologias
 
@@ -171,3 +208,12 @@ use `localhost` em vez do nome do serviço `postgres`.
 - [ESLint 9](https://eslint.org) com flat config (`eslint-config-next`)
 - [PostgreSQL 17](https://www.postgresql.org) com [Postgres.js](https://github.com/porsager/postgres)
 - [Prisma ORM 8](https://www.prisma.io) (contrato, migrations, seed e verificação)
+
+## Integrações externas pendentes
+
+Nenhuma é simulada: até serem configuradas, o checkout registra o pedido com `pagamentos.status = pendente_gateway` e `entregas.status = aguardando_pagamento`.
+
+- **Gateway de pagamento (PIX/cartão)**: definir `PAGAMENTO_GATEWAY` + `PAGAMENTO_API_KEY` e conectar o retorno/webhook para confirmar pagamentos.
+- **Transportadora / cálculo de frete e rastreio**: hoje há uma tabela fixa (R$ 14,90 ou grátis acima de R$ 99,00); definir `FRETE_API_URL` + `FRETE_API_KEY` para cotação real por CEP.
+- **Fotos dedicadas e storage de imagens**: as 8 galerias usam as duas fotos locais disponíveis em `public/imagens/`; substitua por fotos próprias ou por URL HTTPS de um bucket.
+- **Analytics**: `NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_META_PIXEL_ID` e `NEXT_PUBLIC_SITE_URL` (domínio de produção).

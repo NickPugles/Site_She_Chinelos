@@ -12,15 +12,15 @@ export function EstadoVazio({
   textoBotao = "Ver produtos",
 }: EstadoVazioProps) {
   return (
-    <div className="py-12 text-center">
-      <p className="text-6xl" aria-hidden="true">
-        🛒
-      </p>
-      <h1 className="mt-2 mb-3 text-3xl font-bold text-rosa-escuro">{titulo}</h1>
-      <p className="mb-6 text-neutral-500">{descricao}</p>
+    <div className="mx-auto max-w-lg rounded-3xl border border-rosa-borda/70 bg-white px-6 py-16 text-center shadow-card">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-rosa-claro text-3xl" aria-hidden="true">
+        ✦
+      </div>
+      <h1 className="mb-3 font-display text-3xl font-bold text-rosa-escuro">{titulo}</h1>
+      <p className="mb-7 text-texto-suave">{descricao}</p>
       <Link
-        href="/#produtos"
-        className="rounded-full bg-rosa px-8 py-2.5 font-semibold text-white transition-colors hover:bg-rosa-escuro"
+        href="/produtos"
+        className="inline-block rounded-full bg-rosa-escuro px-8 py-3 font-semibold text-white transition hover:bg-rosa"
       >
         {textoBotao}
       </Link>

@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-rosa: #d63384;
-  --color-rosa-escuro: #a02660;
-  --color-rosa-claro: #fce4f1;
-  --color-rosa-borda: #ecd9e6;
+  --color-rosa: #d96a9a;
+  --color-rosa-escuro: #b94f7f;
+  --color-rosa-claro: #fdeef5;
+  --color-rosa-borda: #efd6e4;
   --color-creme: #fffafc;
-  --color-texto-suave: #7a5270;
+  --color-areia: #f8f1ec;
+  --color-texto-suave: #7a6270;
+  --color-dourado: #c79a63;
 
-  --shadow-card: 0 4px 14px rgb(0 0 0 / 0.08);
-  --shadow-card-hover: 0 10px 24px rgb(214 51 132 / 0.25);
+  --shadow-card: 0 8px 28px rgb(50 20 35 / 0.06);
+  --shadow-card-hover: 0 18px 40px rgb(185 79 127 / 0.16);
 
-  --font-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 
   --animate-pulso: pulso 0.35s ease;
 }
@@ -29,11 +32,24 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   background-color: var(--color-creme);
-  color: #333;
+  color: #3b2f35;
   font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: #f3d3e3;
+  color: #7f2f56;
 }

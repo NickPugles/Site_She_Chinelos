@@ -1,6 +1,6 @@
 // use prisma-8
 
-// Contrato Prisma 8 das mesmas tabelas de pedidos já usadas pela aplicação.
+// Contrato Prisma 8 das mesmas tabelas já usadas pela aplicação.
 // Os nomes físicos (map:) preservam o esquema de src/db/schema.sql; os valores
 // monetários continuam sendo integer em centavos.
 capabilities {
@@ -8,9 +8,107 @@ capabilities {
   +postgresDriver
 }
 
+model Usuario {
+  id             BigInt(as: number)     @id(map: "usuarios_pkey") @default(autoincrement())
+  nome           String
+  email          String                 @unique(map: "usuarios_email_key")
+  telefone       String
+  cep            String
+  rua            String
+  numeroEndereco String                 @map("numero_endereco")
+  complemento    String                 @default("")
+  bairro         String
+  cidade         String
+  uf             String
+  criadoEm       DateTime(precision: 6) @default(now()) @map("criado_em")
+  pedidos        Pedido[]
+  produtos       Produto[]
+
+  @@check(expression: sql`(char_length(uf) = 2)`, map: "usuarios_uf_check")
+  @@index([sort(criadoEm, Desc)], map: "usuarios_criado_em_idx")
+  @@map("usuarios")
+}
+
+model Produto {
+  id                  String                 @id(map: "produtos_pkey")
+  usuarioId           BigInt(as: number)?    @map("usuario_id")
+  usuario             Usuario?               @relation(fields: [usuarioId], references: [id], onDelete: SetNull, map: "produtos_usuario_id_fkey", index: false)
+  sku                 String                 @unique(map: "produtos_sku_key")
+  slug                String                 @unique(map: "produtos_slug_key")
+  nome                String
+  precoCentavos       Int                    @map("preco_centavos")
+  precoAntigoCentavos Int?                   @map("preco_antigo_centavos")
+  imagem              String
+  galeria             String[]               @default([])
+  tag                 String?
+  categoria           String                 @default("Feminino")
+  colecao             String                 @default("Essenciais")
+  avaliacaoDecimas    Int                    @default(48) @map("avaliacao_decimas")
+  totalAvaliacoes     Int                    @default(0) @map("total_avaliacoes")
+  maisVendido         Boolean                @default(false) @map("mais_vendido")
+  lancamento          Boolean                @default(false)
+  oferta              Boolean                @default(false)
+  descricaoCurta      String                 @map("descricao_curta")
+  descricaoLonga      String                 @map("descricao_longa")
+  materiais           String                 @default("")
+  cores               Json(storage: jsonb)   @default(json`[]`)
+  criadoEm            DateTime(precision: 6) @default(now()) @map("criado_em")
+  variantes           ProdutoVariante[]
+  favoritos           Favorito[]
+
+  @@check(expression: sql`(preco_centavos >= 0)`, map: "produtos_preco_centavos_check")
+  @@check(expression: sql`(preco_antigo_centavos >= 0)`, map: "produtos_preco_antigo_centavos_check")
+  @@check(expression: sql`(categoria = ANY (ARRAY['Feminino'::text, 'Infantil'::text]))`, map: "produtos_categoria_check")
+  @@check(expression: sql`((avaliacao_decimas >= 0) AND (avaliacao_decimas <= 50))`, map: "produtos_avaliacao_decimas_check")
+  @@check(expression: sql`(total_avaliacoes >= 0)`, map: "produtos_total_avaliacoes_check")
+  @@index([usuarioId], map: "produtos_usuario_id_idx")
+  @@index([categoria], map: "produtos_categoria_idx")
+  @@map("produtos")
+}
+
+model ProdutoVariante {
+  id            BigInt(as: number) @id(map: "produto_variantes_pkey") @default(autoincrement())
+  produtoId     String             @map("produto_id")
+  produto       Produto            @relation(fields: [produtoId], references: [id], onDelete: Cascade, map: "produto_variantes_produto_id_fkey", index: false)
+  cor           String
+  codigoCor     String             @map("codigo_cor")
+  tamanho       Int(storage: int2)
+  sku           String             @unique(map: "produto_variantes_sku_key")
+  estoque       Int                @default(0)
+  precoCentavos Int?               @map("preco_centavos")
+
+  @@unique([produtoId, cor, tamanho], map: "produto_variantes_produto_id_cor_tamanho_key")
+  @@check(expression: sql`(estoque >= 0)`, map: "produto_variantes_estoque_check")
+  @@check(expression: sql`(preco_centavos >= 0)`, map: "produto_variantes_preco_centavos_check")
+  @@index([produtoId], map: "produto_variantes_produto_id_idx")
+  @@map("produto_variantes")
+}
+
+model Favorito {
+  id         BigInt(as: number)     @id(map: "favoritos_pkey") @default(autoincrement())
+  neonUserId String                 @map("neon_user_id")
+  produtoId  String                 @map("produto_id")
+  produto    Produto                @relation(fields: [produtoId], references: [id], onDelete: Cascade, map: "favoritos_produto_id_fkey", index: false)
+  criadoEm   DateTime(precision: 6) @default(now()) @map("criado_em")
+
+  @@unique([neonUserId, produtoId], map: "favoritos_neon_user_id_produto_id_key")
+  @@index([neonUserId], map: "favoritos_neon_user_id_idx")
+  @@map("favoritos")
+}
+
+model NewsletterInscricao {
+  id       BigInt(as: number)     @id(map: "newsletter_inscricoes_pkey") @default(autoincrement())
+  email    String                 @unique(map: "newsletter_inscricoes_email_key")
+  criadoEm DateTime(precision: 6) @default(now()) @map("criado_em")
+
+  @@map("newsletter_inscricoes")
+}
+
 model Pedido {
   id               BigInt(as: number)     @id(map: "pedidos_pkey") @default(autoincrement())
   numero           String                 @unique(map: "pedidos_numero_key")
+  usuarioId        BigInt(as: number)?    @map("usuario_id")
+  usuario          Usuario?               @relation(fields: [usuarioId], references: [id], onDelete: SetNull, map: "pedidos_usuario_id_fkey", index: false)
   nome             String
   email            String
   telefone         String
@@ -33,6 +131,7 @@ model Pedido {
   @@check(expression: sql`(frete_centavos >= 0)`, map: "pedidos_frete_centavos_check")
   @@check(expression: sql`(total_centavos >= 0)`, map: "pedidos_total_centavos_check")
   @@index([sort(criadoEm, Desc)], map: "pedidos_criado_em_idx")
+  @@index([usuarioId], map: "pedidos_usuario_id_idx")
   @@map("pedidos")
 }
 
@@ -42,6 +141,8 @@ model PedidoItem {
   pedido        Pedido              @relation(fields: [pedidoId], references: [id], onDelete: Cascade, map: "pedido_itens_pedido_id_fkey", index: false)
   produtoId     String              @map("produto_id")
   nome          String
+  cor           String              @default("")
+  sku           String              @default("")
   tamanho       Int(storage: int2)?
   precoCentavos Int                 @map("preco_centavos")
   qtd           Int

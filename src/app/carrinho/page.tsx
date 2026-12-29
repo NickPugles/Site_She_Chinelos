@@ -3,7 +3,7 @@ import { VistaCarrinho } from "@/components/ui/VistaCarrinho";
 
 export const metadata: Metadata = {
   title: "Meu Carrinho",
-  description: "Revise os itens do seu carrinho e finalize a compra.",
+  description: "Revise os itens do seu carrinho e finalize a compra na She Chinelos.",
 };
 
 export default function Page() {

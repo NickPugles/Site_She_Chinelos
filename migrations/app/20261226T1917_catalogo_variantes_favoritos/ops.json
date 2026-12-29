@@ -1,0 +1,1751 @@
+[
+  {
+    "id": "table.favoritos",
+    "label": "Create table \"favoritos\"",
+    "summary": "Creates table \"favoritos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "favoritos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"favoritos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"favoritos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"favoritos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"favoritos\"",
+        "sql": "CREATE TABLE \"public\".\"favoritos\" (\n  \"criado_em\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"neon_user_id\" text NOT NULL,\n  \"produto_id\" text NOT NULL,\n  CONSTRAINT \"favoritos_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"favoritos\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"favoritos\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"favoritos\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.newsletter_inscricoes",
+    "label": "Create table \"newsletter_inscricoes\"",
+    "summary": "Creates table \"newsletter_inscricoes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "newsletter_inscricoes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"newsletter_inscricoes\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"newsletter_inscricoes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"newsletter_inscricoes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"newsletter_inscricoes\"",
+        "sql": "CREATE TABLE \"public\".\"newsletter_inscricoes\" (\n  \"criado_em\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  CONSTRAINT \"newsletter_inscricoes_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"newsletter_inscricoes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"newsletter_inscricoes\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"newsletter_inscricoes\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.produto_variantes",
+    "label": "Create table \"produto_variantes\"",
+    "summary": "Creates table \"produto_variantes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "produto_variantes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"produto_variantes\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"produto_variantes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"produto_variantes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"produto_variantes\"",
+        "sql": "CREATE TABLE \"public\".\"produto_variantes\" (\n  \"codigo_cor\" text NOT NULL,\n  \"cor\" text NOT NULL,\n  \"estoque\" int4 DEFAULT 0 NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"preco_centavos\" int4,\n  \"produto_id\" text NOT NULL,\n  \"sku\" text NOT NULL,\n  \"tamanho\" int2 NOT NULL,\n  CONSTRAINT \"produto_variantes_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"produto_variantes_estoque_check\" CHECK ((estoque >= 0)),\n  CONSTRAINT \"produto_variantes_preco_centavos_check\" CHECK ((preco_centavos >= 0))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"produto_variantes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"produto_variantes\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"produto_variantes\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.pedido_itens.cor",
+    "label": "Add column \"cor\" to \"pedido_itens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cor",
+        "table": "pedido_itens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cor\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "cor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cor\" on \"pedido_itens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cor\"",
+        "sql": "ALTER TABLE \"public\".\"pedido_itens\" ADD COLUMN \"cor\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "cor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cor\" on \"pedido_itens\""
+        }
+      },
+      {
+        "description": "verify column \"cor\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "cor",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"cor\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "cor",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.pedido_itens.sku",
+    "label": "Add column \"sku\" to \"pedido_itens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sku",
+        "table": "pedido_itens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sku\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "sku"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sku\" on \"pedido_itens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sku\"",
+        "sql": "ALTER TABLE \"public\".\"pedido_itens\" ADD COLUMN \"sku\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sku\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "sku"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sku\" on \"pedido_itens\""
+        }
+      },
+      {
+        "description": "verify column \"sku\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "sku",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"sku\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "pedido_itens",
+          "sku",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.avaliacao_decimas",
+    "label": "Add column \"avaliacao_decimas\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "avaliacao_decimas",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avaliacao_decimas\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "avaliacao_decimas"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"avaliacao_decimas\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avaliacao_decimas\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"avaliacao_decimas\" int4 DEFAULT 48 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avaliacao_decimas\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "avaliacao_decimas"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"avaliacao_decimas\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"avaliacao_decimas\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "avaliacao_decimas",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"avaliacao_decimas\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "avaliacao_decimas",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.categoria",
+    "label": "Add column \"categoria\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "categoria",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"categoria\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "categoria"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"categoria\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"categoria\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"categoria\" text DEFAULT 'Feminino' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"categoria\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "categoria"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"categoria\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"categoria\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "categoria",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"categoria\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "categoria",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.colecao",
+    "label": "Add column \"colecao\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "colecao",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"colecao\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "colecao"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"colecao\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"colecao\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"colecao\" text DEFAULT 'Essenciais' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"colecao\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "colecao"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"colecao\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"colecao\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "colecao",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"colecao\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "colecao",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.cores",
+    "label": "Add column \"cores\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cores",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cores\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "cores"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cores\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cores\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"cores\" jsonb DEFAULT '[]'::jsonb NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cores\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "cores"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cores\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"cores\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "cores",
+          "jsonb"
+        ]
+      },
+      {
+        "description": "verify column \"cores\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "cores",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.galeria",
+    "label": "Add column \"galeria\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "galeria",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"galeria\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "galeria"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"galeria\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"galeria\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"galeria\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"galeria\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "galeria"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"galeria\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"galeria\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "galeria",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"galeria\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "galeria",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.lancamento",
+    "label": "Add column \"lancamento\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "lancamento",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lancamento\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "lancamento"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lancamento\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lancamento\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"lancamento\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lancamento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "lancamento"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lancamento\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"lancamento\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "lancamento",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"lancamento\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "lancamento",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.mais_vendido",
+    "label": "Add column \"mais_vendido\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mais_vendido",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mais_vendido\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "mais_vendido"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"mais_vendido\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mais_vendido\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"mais_vendido\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mais_vendido\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "mais_vendido"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"mais_vendido\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"mais_vendido\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "mais_vendido",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"mais_vendido\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "mais_vendido",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.materiais",
+    "label": "Add column \"materiais\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "materiais",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"materiais\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "materiais"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"materiais\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"materiais\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"materiais\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"materiais\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "materiais"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"materiais\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"materiais\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "materiais",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"materiais\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "materiais",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.oferta",
+    "label": "Add column \"oferta\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "oferta",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"oferta\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "oferta"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"oferta\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"oferta\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"oferta\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"oferta\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "oferta"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"oferta\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"oferta\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "oferta",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"oferta\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "oferta",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.produtos.total_avaliacoes",
+    "label": "Add column \"total_avaliacoes\" to \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "total_avaliacoes",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"total_avaliacoes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "total_avaliacoes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"total_avaliacoes\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"total_avaliacoes\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"total_avaliacoes\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"total_avaliacoes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "total_avaliacoes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"total_avaliacoes\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"total_avaliacoes\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "total_avaliacoes",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"total_avaliacoes\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "total_avaliacoes",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.produtos.sku",
+    "label": "Add column sku to produtos",
+    "summary": "Adds column sku to table produtos",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sku",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sku\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "sku"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sku\" on \"produtos\""
+        }
+      },
+      {
+        "description": "ensure table \"produtos\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"produtos\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "produtos",
+            "column": "sku",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sku\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD COLUMN \"sku\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sku\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "sku"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sku\" on \"produtos\""
+        }
+      },
+      {
+        "description": "verify column \"sku\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "sku",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"sku\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "produtos",
+          "sku",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.favoritos.favoritos_neon_user_id_produto_id_key",
+    "label": "Add unique constraint on \"favoritos\" (neon_user_id, produto_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "favoritos_neon_user_id_produto_id_key",
+        "table": "favoritos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"favoritos_neon_user_id_produto_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "favoritos_neon_user_id_produto_id_key",
+          "public",
+          "\"public\".\"favoritos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"favoritos_neon_user_id_produto_id_key\" on \"favoritos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"favoritos_neon_user_id_produto_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"favoritos\" ADD CONSTRAINT \"favoritos_neon_user_id_produto_id_key\" UNIQUE (\"neon_user_id\", \"produto_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"favoritos_neon_user_id_produto_id_key\" exists on (neon_user_id, produto_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "favoritos_neon_user_id_produto_id_key",
+          "public",
+          "\"public\".\"favoritos\"",
+          "u",
+          "[\"neon_user_id\",\"produto_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.newsletter_inscricoes.newsletter_inscricoes_email_key",
+    "label": "Add unique constraint on \"newsletter_inscricoes\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "newsletter_inscricoes_email_key",
+        "table": "newsletter_inscricoes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"newsletter_inscricoes_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "newsletter_inscricoes_email_key",
+          "public",
+          "\"public\".\"newsletter_inscricoes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"newsletter_inscricoes_email_key\" on \"newsletter_inscricoes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"newsletter_inscricoes_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"newsletter_inscricoes\" ADD CONSTRAINT \"newsletter_inscricoes_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"newsletter_inscricoes_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "newsletter_inscricoes_email_key",
+          "public",
+          "\"public\".\"newsletter_inscricoes\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.produto_variantes.produto_variantes_produto_id_cor_tamanho_key",
+    "label": "Add unique constraint on \"produto_variantes\" (produto_id, cor, tamanho)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "produto_variantes_produto_id_cor_tamanho_key",
+        "table": "produto_variantes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produto_variantes_produto_id_cor_tamanho_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produto_variantes_produto_id_cor_tamanho_key",
+          "public",
+          "\"public\".\"produto_variantes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produto_variantes_produto_id_cor_tamanho_key\" on \"produto_variantes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"produto_variantes_produto_id_cor_tamanho_key\"",
+        "sql": "ALTER TABLE \"public\".\"produto_variantes\" ADD CONSTRAINT \"produto_variantes_produto_id_cor_tamanho_key\" UNIQUE (\"produto_id\", \"cor\", \"tamanho\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"produto_variantes_produto_id_cor_tamanho_key\" exists on (produto_id, cor, tamanho)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "produto_variantes_produto_id_cor_tamanho_key",
+          "public",
+          "\"public\".\"produto_variantes\"",
+          "u",
+          "[\"produto_id\",\"cor\",\"tamanho\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.produto_variantes.produto_variantes_sku_key",
+    "label": "Add unique constraint on \"produto_variantes\" (sku)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "produto_variantes_sku_key",
+        "table": "produto_variantes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produto_variantes_sku_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produto_variantes_sku_key",
+          "public",
+          "\"public\".\"produto_variantes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produto_variantes_sku_key\" on \"produto_variantes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"produto_variantes_sku_key\"",
+        "sql": "ALTER TABLE \"public\".\"produto_variantes\" ADD CONSTRAINT \"produto_variantes_sku_key\" UNIQUE (\"sku\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"produto_variantes_sku_key\" exists on (sku)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "produto_variantes_sku_key",
+          "public",
+          "\"public\".\"produto_variantes\"",
+          "u",
+          "[\"sku\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.produtos.produtos_avaliacao_decimas_check",
+    "label": "Add check constraint \"produtos_avaliacao_decimas_check\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "produtos_avaliacao_decimas_check",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produtos_avaliacao_decimas_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produtos_avaliacao_decimas_check",
+          "public",
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produtos_avaliacao_decimas_check\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"produtos_avaliacao_decimas_check\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD CONSTRAINT \"produtos_avaliacao_decimas_check\" CHECK (((avaliacao_decimas >= 0) AND (avaliacao_decimas <= 50)))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"produtos_avaliacao_decimas_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "produtos_avaliacao_decimas_check",
+          "public",
+          "\"public\".\"produtos\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.produtos.produtos_categoria_check",
+    "label": "Add check constraint \"produtos_categoria_check\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "produtos_categoria_check",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produtos_categoria_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produtos_categoria_check",
+          "public",
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produtos_categoria_check\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"produtos_categoria_check\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD CONSTRAINT \"produtos_categoria_check\" CHECK ((categoria = ANY (ARRAY['Feminino'::text, 'Infantil'::text])))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"produtos_categoria_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "produtos_categoria_check",
+          "public",
+          "\"public\".\"produtos\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.produtos.produtos_galeria_elem_not_null_da72f7dd",
+    "label": "Add check constraint \"produtos_galeria_elem_not_null_da72f7dd\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "produtos_galeria_elem_not_null_da72f7dd",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produtos_galeria_elem_not_null_da72f7dd\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produtos_galeria_elem_not_null_da72f7dd",
+          "public",
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produtos_galeria_elem_not_null_da72f7dd\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"produtos_galeria_elem_not_null_da72f7dd\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD CONSTRAINT \"produtos_galeria_elem_not_null_da72f7dd\" CHECK (array_position(\"galeria\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"produtos_galeria_elem_not_null_da72f7dd\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "produtos_galeria_elem_not_null_da72f7dd",
+          "public",
+          "\"public\".\"produtos\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.produtos.produtos_total_avaliacoes_check",
+    "label": "Add check constraint \"produtos_total_avaliacoes_check\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "produtos_total_avaliacoes_check",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produtos_total_avaliacoes_check\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produtos_total_avaliacoes_check",
+          "public",
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produtos_total_avaliacoes_check\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"produtos_total_avaliacoes_check\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD CONSTRAINT \"produtos_total_avaliacoes_check\" CHECK ((total_avaliacoes >= 0))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"produtos_total_avaliacoes_check\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "produtos_total_avaliacoes_check",
+          "public",
+          "\"public\".\"produtos\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.produtos.produtos_sku_key",
+    "label": "Add unique constraint on \"produtos\" (sku)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "produtos_sku_key",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"produtos_sku_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produtos_sku_key",
+          "public",
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"produtos_sku_key\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"produtos_sku_key\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\" ADD CONSTRAINT \"produtos_sku_key\" UNIQUE (\"sku\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"produtos_sku_key\" exists on (sku)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "produtos_sku_key",
+          "public",
+          "\"public\".\"produtos\"",
+          "u",
+          "[\"sku\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.favoritos.favoritos_neon_user_id_idx",
+    "label": "Create index \"favoritos_neon_user_id_idx\" on \"favoritos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "favoritos_neon_user_id_idx",
+        "table": "favoritos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"favoritos_neon_user_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"favoritos_neon_user_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"favoritos_neon_user_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"favoritos_neon_user_id_idx\"",
+        "sql": "CREATE INDEX \"favoritos_neon_user_id_idx\" ON \"public\".\"favoritos\" (\"neon_user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"favoritos_neon_user_id_idx\" exists on \"favoritos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"favoritos_neon_user_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"favoritos\"",
+          "btree",
+          "[\"neon_user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.produto_variantes.produto_variantes_produto_id_idx",
+    "label": "Create index \"produto_variantes_produto_id_idx\" on \"produto_variantes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "produto_variantes_produto_id_idx",
+        "table": "produto_variantes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"produto_variantes_produto_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"produto_variantes_produto_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"produto_variantes_produto_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"produto_variantes_produto_id_idx\"",
+        "sql": "CREATE INDEX \"produto_variantes_produto_id_idx\" ON \"public\".\"produto_variantes\" (\"produto_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"produto_variantes_produto_id_idx\" exists on \"produto_variantes\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"produto_variantes_produto_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"produto_variantes\"",
+          "btree",
+          "[\"produto_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.produtos.produtos_categoria_idx",
+    "label": "Create index \"produtos_categoria_idx\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "produtos_categoria_idx",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"produtos_categoria_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"produtos_categoria_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"produtos_categoria_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"produtos_categoria_idx\"",
+        "sql": "CREATE INDEX \"produtos_categoria_idx\" ON \"public\".\"produtos\" (\"categoria\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"produtos_categoria_idx\" exists on \"produtos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"produtos_categoria_idx\"",
+          "i",
+          "I",
+          "\"public\".\"produtos\"",
+          "btree",
+          "[\"categoria\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.favoritos.favoritos_produto_id_fkey",
+    "label": "Add foreign key \"favoritos_produto_id_fkey\" on \"favoritos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "favoritos_produto_id_fkey",
+        "table": "favoritos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"favoritos_produto_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "favoritos_produto_id_fkey",
+          "public",
+          "\"public\".\"favoritos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"favoritos_produto_id_fkey\" on \"favoritos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"favoritos_produto_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"favoritos\"\nADD CONSTRAINT \"favoritos_produto_id_fkey\"\nFOREIGN KEY (\"produto_id\")\nREFERENCES \"public\".\"produtos\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"favoritos_produto_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "favoritos_produto_id_fkey",
+          "public",
+          "\"public\".\"favoritos\"",
+          "f",
+          "[\"produto_id\"]",
+          "\"public\".\"produtos\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.produto_variantes.produto_variantes_produto_id_fkey",
+    "label": "Add foreign key \"produto_variantes_produto_id_fkey\" on \"produto_variantes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "produto_variantes_produto_id_fkey",
+        "table": "produto_variantes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"produto_variantes_produto_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produto_variantes_produto_id_fkey",
+          "public",
+          "\"public\".\"produto_variantes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"produto_variantes_produto_id_fkey\" on \"produto_variantes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"produto_variantes_produto_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"produto_variantes\"\nADD CONSTRAINT \"produto_variantes_produto_id_fkey\"\nFOREIGN KEY (\"produto_id\")\nREFERENCES \"public\".\"produtos\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"produto_variantes_produto_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "produto_variantes_produto_id_fkey",
+          "public",
+          "\"public\".\"produto_variantes\"",
+          "f",
+          "[\"produto_id\"]",
+          "\"public\".\"produtos\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

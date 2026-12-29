@@ -16,38 +16,39 @@ export function VistaCarrinho() {
     return (
       <EstadoVazio
         titulo="Seu carrinho está vazio"
-        descricao="Que tal dar uma olhada nos nossos chinelos personalizados?"
+        descricao="Que tal conhecer nossos chinelos personalizados? Cada par é feito para acompanhar o seu estilo."
       />
     );
   }
 
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold text-rosa-escuro">Meu Carrinho</h1>
+      <div className="mb-8">
+        <p className="text-xs font-semibold tracking-[0.2em] text-rosa-escuro uppercase">Sua seleção</p>
+        <h1 className="mt-1 font-display text-4xl font-bold text-neutral-800">Meu carrinho</h1>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TabelaCarrinho />
-          <Link
-            href="/#produtos"
-            className="mt-3 inline-block transition-colors hover:text-rosa"
-          >
-            &larr; Continuar comprando
+          <Link href="/produtos" className="mt-4 inline-block text-sm font-medium text-texto-suave transition hover:text-rosa-escuro">
+            ← Continuar comprando
           </Link>
         </div>
 
-        <ResumoCarrinho
-          subtotal={subtotal}
-          frete={frete}
-          comBarraFrete
-        >
-          <Link
-            href="/checkout"
-            className="block w-full rounded-full bg-rosa py-3 text-center text-lg font-semibold text-white transition-colors hover:bg-rosa-escuro"
-          >
-            Finalizar compra &rarr;
-          </Link>
-        </ResumoCarrinho>
+        <div className="lg:sticky lg:top-36">
+          <ResumoCarrinho subtotal={subtotal} frete={frete} comBarraFrete>
+            <Link
+              href="/checkout"
+              className="block w-full rounded-full bg-rosa-escuro py-3.5 text-center text-base font-semibold text-white transition hover:bg-rosa"
+            >
+              Finalizar compra →
+            </Link>
+            <p className="mt-3 text-center text-xs text-texto-suave">
+              Frete calculado de forma simplificada. Integração com transportadora pendente de configuração.
+            </p>
+          </ResumoCarrinho>
+        </div>
       </div>
     </>
   );

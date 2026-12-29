@@ -21,8 +21,23 @@ async function verificar(): Promise<void> {
   }
 
   const itens = await db.orm.public.PedidoItem.all();
+  const usuarios = await db.orm.public.Usuario.all();
+  const produtos = await db.orm.public.Produto.all();
+
+  if (produtos.length === 0) {
+    throw new Error("Nenhum produto encontrado no banco.");
+  }
+
+  const usuariosPorId = new Map(usuarios.map((u) => [u.id, u]));
+  const produtosPorId = new Map(produtos.map((p) => [p.id, p]));
 
   for (const pedido of [...pedidos].sort((a, b) => a.numero.localeCompare(b.numero))) {
+    if (pedido.usuarioId === null || !usuariosPorId.has(pedido.usuarioId)) {
+      throw new Error(
+        `${pedido.numero} não está associado a um comprador válido.`,
+      );
+    }
+
     const itensDoPedido = itens.filter((item) => item.pedidoId === pedido.id);
 
     if (itensDoPedido.length === 0) {
@@ -38,6 +53,15 @@ async function verificar(): Promise<void> {
       throw new Error(
         `${pedido.numero}: subtotal gravado (${pedido.subtotalCentavos}) != soma dos itens (${somaItens}).`,
       );
+    }
+
+    for (const item of itensDoPedido) {
+      const produto = produtosPorId.get(item.produtoId);
+      if (!produto || produto.usuarioId === null) {
+        throw new Error(
+          `${pedido.numero}: produto ${item.produtoId} não está associado a um comprador.`,
+        );
+      }
     }
 
     if (

@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.neon
+
+# protótipo legado com repositório git próprio
+/Site_She_Chinelos/

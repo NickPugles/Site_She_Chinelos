@@ -4,6 +4,14 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "favoritos": {
+      "model": "Favorito",
+      "namespace": "public"
+    },
+    "newsletter_inscricoes": {
+      "model": "NewsletterInscricao",
+      "namespace": "public"
+    },
     "pedido_itens": {
       "model": "PedidoItem",
       "namespace": "public"
@@ -11,12 +19,139 @@
     "pedidos": {
       "model": "Pedido",
       "namespace": "public"
+    },
+    "produto_variantes": {
+      "model": "ProdutoVariante",
+      "namespace": "public"
+    },
+    "produtos": {
+      "model": "Produto",
+      "namespace": "public"
+    },
+    "usuarios": {
+      "model": "Usuario",
+      "namespace": "public"
     }
   },
   "domain": {
     "namespaces": {
       "public": {
         "models": {
+          "Favorito": {
+            "fields": {
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8number@1",
+                  "kind": "scalar"
+                }
+              },
+              "neonUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "produtoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "produto": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "produtoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "criadoEm": {
+                  "column": "criado_em"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "neonUserId": {
+                  "column": "neon_user_id"
+                },
+                "produtoId": {
+                  "column": "produto_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "favoritos"
+            }
+          },
+          "NewsletterInscricao": {
+            "fields": {
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8number@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "criadoEm": {
+                  "column": "criado_em"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "newsletter_inscricoes"
+            }
+          },
           "Pedido": {
             "fields": {
               "bairro": {
@@ -140,6 +275,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8number@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -155,6 +297,22 @@
                 },
                 "to": {
                   "model": "PedidoItem",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
                   "namespace": "public"
                 }
               }
@@ -211,6 +369,9 @@
                 },
                 "uf": {
                   "column": "uf"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
                 }
               },
               "namespaceId": "public",
@@ -219,6 +380,13 @@
           },
           "PedidoItem": {
             "fields": {
+              "cor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -261,6 +429,13 @@
                   "kind": "scalar"
                 }
               },
+              "sku": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "tamanho": {
                 "nullable": true,
                 "type": {
@@ -289,6 +464,9 @@
             },
             "storage": {
               "fields": {
+                "cor": {
+                  "column": "cor"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -307,12 +485,572 @@
                 "qtd": {
                   "column": "qtd"
                 },
+                "sku": {
+                  "column": "sku"
+                },
                 "tamanho": {
                   "column": "tamanho"
                 }
               },
               "namespaceId": "public",
               "table": "pedido_itens"
+            }
+          },
+          "Produto": {
+            "fields": {
+              "avaliacaoDecimas": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "categoria": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "colecao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cores": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "descricaoCurta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "descricaoLonga": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "galeria": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "imagem": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lancamento": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "maisVendido": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "materiais": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "oferta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "precoAntigoCentavos": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "precoCentavos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sku": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tag": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalAvaliacoes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "usuarioId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8number@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "favoritos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "produtoId"
+                  ]
+                },
+                "to": {
+                  "model": "Favorito",
+                  "namespace": "public"
+                }
+              },
+              "usuario": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "usuarioId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
+                  "namespace": "public"
+                }
+              },
+              "variantes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "produtoId"
+                  ]
+                },
+                "to": {
+                  "model": "ProdutoVariante",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "avaliacaoDecimas": {
+                  "column": "avaliacao_decimas"
+                },
+                "categoria": {
+                  "column": "categoria"
+                },
+                "colecao": {
+                  "column": "colecao"
+                },
+                "cores": {
+                  "column": "cores"
+                },
+                "criadoEm": {
+                  "column": "criado_em"
+                },
+                "descricaoCurta": {
+                  "column": "descricao_curta"
+                },
+                "descricaoLonga": {
+                  "column": "descricao_longa"
+                },
+                "galeria": {
+                  "column": "galeria"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "imagem": {
+                  "column": "imagem"
+                },
+                "lancamento": {
+                  "column": "lancamento"
+                },
+                "maisVendido": {
+                  "column": "mais_vendido"
+                },
+                "materiais": {
+                  "column": "materiais"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "oferta": {
+                  "column": "oferta"
+                },
+                "precoAntigoCentavos": {
+                  "column": "preco_antigo_centavos"
+                },
+                "precoCentavos": {
+                  "column": "preco_centavos"
+                },
+                "sku": {
+                  "column": "sku"
+                },
+                "slug": {
+                  "column": "slug"
+                },
+                "tag": {
+                  "column": "tag"
+                },
+                "totalAvaliacoes": {
+                  "column": "total_avaliacoes"
+                },
+                "usuarioId": {
+                  "column": "usuario_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "produtos"
+            }
+          },
+          "ProdutoVariante": {
+            "fields": {
+              "codigoCor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cor": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "estoque": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8number@1",
+                  "kind": "scalar"
+                }
+              },
+              "precoCentavos": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "produtoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sku": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tamanho": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "produto": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "produtoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "codigoCor": {
+                  "column": "codigo_cor"
+                },
+                "cor": {
+                  "column": "cor"
+                },
+                "estoque": {
+                  "column": "estoque"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "precoCentavos": {
+                  "column": "preco_centavos"
+                },
+                "produtoId": {
+                  "column": "produto_id"
+                },
+                "sku": {
+                  "column": "sku"
+                },
+                "tamanho": {
+                  "column": "tamanho"
+                }
+              },
+              "namespaceId": "public",
+              "table": "produto_variantes"
+            }
+          },
+          "Usuario": {
+            "fields": {
+              "bairro": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cep": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cidade": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "complemento": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "criadoEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8number@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "numeroEndereco": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rua": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "telefone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "uf": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "pedidos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Pedido",
+                  "namespace": "public"
+                }
+              },
+              "produtos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "usuarioId"
+                  ]
+                },
+                "to": {
+                  "model": "Produto",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bairro": {
+                  "column": "bairro"
+                },
+                "cep": {
+                  "column": "cep"
+                },
+                "cidade": {
+                  "column": "cidade"
+                },
+                "complemento": {
+                  "column": "complemento"
+                },
+                "criadoEm": {
+                  "column": "criado_em"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "numeroEndereco": {
+                  "column": "numero_endereco"
+                },
+                "rua": {
+                  "column": "rua"
+                },
+                "telefone": {
+                  "column": "telefone"
+                },
+                "uf": {
+                  "column": "uf"
+                }
+              },
+              "namespaceId": "public",
+              "table": "usuarios"
             }
           }
         }
@@ -324,6 +1062,131 @@
       "public": {
         "entries": {
           "table": {
+            "favoritos": {
+              "columns": {
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int8number@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "neon_user_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "produto_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "favoritos_produto_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "produto_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "favoritos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "produtos"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "neon_user_id"
+                  ],
+                  "name": "favoritos_neon_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "favoritos_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "neon_user_id",
+                    "produto_id"
+                  ],
+                  "name": "favoritos_neon_user_id_produto_id_key"
+                }
+              ]
+            },
+            "newsletter_inscricoes": {
+              "columns": {
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8number@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "newsletter_inscricoes_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ],
+                  "name": "newsletter_inscricoes_email_key"
+                }
+              ]
+            },
             "pedido_itens": {
               "checks": [
                 {
@@ -336,6 +1199,15 @@
                 }
               ],
               "columns": {
+                "cor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/int8number@1",
                   "dataType": "pg/int8",
@@ -368,6 +1240,15 @@
                 "qtd": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "sku": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
                   "nullable": false
                 },
                 "tamanho": {
@@ -532,9 +1413,33 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8number@1",
+                  "dataType": "pg/int8",
+                  "nullable": true
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "name": "pedidos_usuario_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "pedidos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -544,6 +1449,13 @@
                     }
                   ],
                   "name": "pedidos_criado_em_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuario_id"
+                  ],
+                  "name": "pedidos_usuario_id_idx",
                   "unique": false
                 }
               ],
@@ -561,6 +1473,478 @@
                   "name": "pedidos_numero_key"
                 }
               ]
+            },
+            "produto_variantes": {
+              "checks": [
+                {
+                  "expression": "(estoque >= 0)",
+                  "name": "produto_variantes_estoque_check"
+                },
+                {
+                  "expression": "(preco_centavos >= 0)",
+                  "name": "produto_variantes_preco_centavos_check"
+                }
+              ],
+              "columns": {
+                "codigo_cor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "cor": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "estoque": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8number@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "preco_centavos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "produto_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sku": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tamanho": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "produto_variantes_produto_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "produto_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "produto_variantes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "produtos"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "produto_id"
+                  ],
+                  "name": "produto_variantes_produto_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "produto_variantes_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "produto_id",
+                    "cor",
+                    "tamanho"
+                  ],
+                  "name": "produto_variantes_produto_id_cor_tamanho_key"
+                },
+                {
+                  "columns": [
+                    "sku"
+                  ],
+                  "name": "produto_variantes_sku_key"
+                }
+              ]
+            },
+            "produtos": {
+              "checks": [
+                {
+                  "expression": "((avaliacao_decimas >= 0) AND (avaliacao_decimas <= 50))",
+                  "name": "produtos_avaliacao_decimas_check"
+                },
+                {
+                  "expression": "(categoria = ANY (ARRAY['Feminino'::text, 'Infantil'::text]))",
+                  "name": "produtos_categoria_check"
+                },
+                {
+                  "expression": "array_position(\"galeria\", NULL) IS NULL",
+                  "name": "produtos_galeria_elem_not_null_da72f7dd",
+                  "prefix": "produtos_galeria_elem_not_null"
+                },
+                {
+                  "expression": "(preco_antigo_centavos >= 0)",
+                  "name": "produtos_preco_antigo_centavos_check"
+                },
+                {
+                  "expression": "(preco_centavos >= 0)",
+                  "name": "produtos_preco_centavos_check"
+                },
+                {
+                  "expression": "(total_avaliacoes >= 0)",
+                  "name": "produtos_total_avaliacoes_check"
+                }
+              ],
+              "columns": {
+                "avaliacao_decimas": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 48
+                  },
+                  "nullable": false
+                },
+                "categoria": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "Feminino"
+                  },
+                  "nullable": false
+                },
+                "colecao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "Essenciais"
+                  },
+                  "nullable": false
+                },
+                "cores": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "nullable": false
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "descricao_curta": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "descricao_longa": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "galeria": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "imagem": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "lancamento": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "mais_vendido": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "materiais": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "oferta": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "preco_antigo_centavos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "preco_centavos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "sku": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "slug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tag": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "total_avaliacoes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "usuario_id": {
+                  "codecId": "pg/int8number@1",
+                  "dataType": "pg/int8",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "produtos_usuario_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "usuario_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "produtos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "usuarios"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "categoria"
+                  ],
+                  "name": "produtos_categoria_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "usuario_id"
+                  ],
+                  "name": "produtos_usuario_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "produtos_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "sku"
+                  ],
+                  "name": "produtos_sku_key"
+                },
+                {
+                  "columns": [
+                    "slug"
+                  ],
+                  "name": "produtos_slug_key"
+                }
+              ]
+            },
+            "usuarios": {
+              "checks": [
+                {
+                  "expression": "(char_length(uf) = 2)",
+                  "name": "usuarios_uf_check"
+                }
+              ],
+              "columns": {
+                "bairro": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "cep": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "cidade": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "complemento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int8number@1",
+                  "dataType": "pg/int8",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "numero_endereco": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rua": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "telefone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "uf": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    {
+                      "direction": "desc",
+                      "name": "criado_em"
+                    }
+                  ],
+                  "name": "usuarios_criado_em_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "usuarios_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ],
+                  "name": "usuarios_email_key"
+                }
+              ]
             }
           }
         },
@@ -568,7 +1952,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6170d1d1bb6946c03810d8d4776245074d302d25bf54c645e7d1249e5add54fd"
+    "storageHash": "a77ea070513938eb999b07d75af183e616d1119f4097beca5b921b0c3eaa11f1"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

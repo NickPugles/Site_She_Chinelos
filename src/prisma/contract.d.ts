@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6170d1d1bb6946c03810d8d4776245074d302d25bf54c645e7d1249e5add54fd'>;
+  StorageHashBase<'a77ea070513938eb999b07d75af183e616d1119f4097beca5b921b0c3eaa11f1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -323,6 +323,20 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Favorito = {
+    criadoEm: FieldOutputTypes['public']['Favorito']['criadoEm'];
+    id: FieldOutputTypes['public']['Favorito']['id'];
+    neonUserId: FieldOutputTypes['public']['Favorito']['neonUserId'];
+    produtoId: FieldOutputTypes['public']['Favorito']['produtoId'];
+    produto: public_Produto;
+    readonly [RelationKeys]?: 'produto';
+  };
+  export type public_NewsletterInscricao = {
+    criadoEm: FieldOutputTypes['public']['NewsletterInscricao']['criadoEm'];
+    email: FieldOutputTypes['public']['NewsletterInscricao']['email'];
+    id: FieldOutputTypes['public']['NewsletterInscricao']['id'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Pedido = {
     bairro: FieldOutputTypes['public']['Pedido']['bairro'];
     cep: FieldOutputTypes['public']['Pedido']['cep'];
@@ -341,26 +355,92 @@ export namespace Models {
     telefone: FieldOutputTypes['public']['Pedido']['telefone'];
     totalCentavos: FieldOutputTypes['public']['Pedido']['totalCentavos'];
     uf: FieldOutputTypes['public']['Pedido']['uf'];
+    usuarioId: FieldOutputTypes['public']['Pedido']['usuarioId'];
     itens: public_PedidoItem[];
-    readonly [RelationKeys]?: 'itens';
+    usuario: public_Usuario | null;
+    readonly [RelationKeys]?: 'itens' | 'usuario';
   };
   export type public_PedidoItem = {
+    cor: FieldOutputTypes['public']['PedidoItem']['cor'];
     id: FieldOutputTypes['public']['PedidoItem']['id'];
     nome: FieldOutputTypes['public']['PedidoItem']['nome'];
     pedidoId: FieldOutputTypes['public']['PedidoItem']['pedidoId'];
     precoCentavos: FieldOutputTypes['public']['PedidoItem']['precoCentavos'];
     produtoId: FieldOutputTypes['public']['PedidoItem']['produtoId'];
     qtd: FieldOutputTypes['public']['PedidoItem']['qtd'];
+    sku: FieldOutputTypes['public']['PedidoItem']['sku'];
     tamanho: FieldOutputTypes['public']['PedidoItem']['tamanho'];
     pedido: public_Pedido;
     readonly [RelationKeys]?: 'pedido';
+  };
+  export type public_Produto = {
+    avaliacaoDecimas: FieldOutputTypes['public']['Produto']['avaliacaoDecimas'];
+    categoria: FieldOutputTypes['public']['Produto']['categoria'];
+    colecao: FieldOutputTypes['public']['Produto']['colecao'];
+    cores: FieldOutputTypes['public']['Produto']['cores'];
+    criadoEm: FieldOutputTypes['public']['Produto']['criadoEm'];
+    descricaoCurta: FieldOutputTypes['public']['Produto']['descricaoCurta'];
+    descricaoLonga: FieldOutputTypes['public']['Produto']['descricaoLonga'];
+    galeria: FieldOutputTypes['public']['Produto']['galeria'];
+    id: FieldOutputTypes['public']['Produto']['id'];
+    imagem: FieldOutputTypes['public']['Produto']['imagem'];
+    lancamento: FieldOutputTypes['public']['Produto']['lancamento'];
+    maisVendido: FieldOutputTypes['public']['Produto']['maisVendido'];
+    materiais: FieldOutputTypes['public']['Produto']['materiais'];
+    nome: FieldOutputTypes['public']['Produto']['nome'];
+    oferta: FieldOutputTypes['public']['Produto']['oferta'];
+    precoAntigoCentavos: FieldOutputTypes['public']['Produto']['precoAntigoCentavos'];
+    precoCentavos: FieldOutputTypes['public']['Produto']['precoCentavos'];
+    sku: FieldOutputTypes['public']['Produto']['sku'];
+    slug: FieldOutputTypes['public']['Produto']['slug'];
+    tag: FieldOutputTypes['public']['Produto']['tag'];
+    totalAvaliacoes: FieldOutputTypes['public']['Produto']['totalAvaliacoes'];
+    usuarioId: FieldOutputTypes['public']['Produto']['usuarioId'];
+    favoritos: public_Favorito[];
+    usuario: public_Usuario | null;
+    variantes: public_ProdutoVariante[];
+    readonly [RelationKeys]?: 'favoritos' | 'usuario' | 'variantes';
+  };
+  export type public_ProdutoVariante = {
+    codigoCor: FieldOutputTypes['public']['ProdutoVariante']['codigoCor'];
+    cor: FieldOutputTypes['public']['ProdutoVariante']['cor'];
+    estoque: FieldOutputTypes['public']['ProdutoVariante']['estoque'];
+    id: FieldOutputTypes['public']['ProdutoVariante']['id'];
+    precoCentavos: FieldOutputTypes['public']['ProdutoVariante']['precoCentavos'];
+    produtoId: FieldOutputTypes['public']['ProdutoVariante']['produtoId'];
+    sku: FieldOutputTypes['public']['ProdutoVariante']['sku'];
+    tamanho: FieldOutputTypes['public']['ProdutoVariante']['tamanho'];
+    produto: public_Produto;
+    readonly [RelationKeys]?: 'produto';
+  };
+  export type public_Usuario = {
+    bairro: FieldOutputTypes['public']['Usuario']['bairro'];
+    cep: FieldOutputTypes['public']['Usuario']['cep'];
+    cidade: FieldOutputTypes['public']['Usuario']['cidade'];
+    complemento: FieldOutputTypes['public']['Usuario']['complemento'];
+    criadoEm: FieldOutputTypes['public']['Usuario']['criadoEm'];
+    email: FieldOutputTypes['public']['Usuario']['email'];
+    id: FieldOutputTypes['public']['Usuario']['id'];
+    nome: FieldOutputTypes['public']['Usuario']['nome'];
+    numeroEndereco: FieldOutputTypes['public']['Usuario']['numeroEndereco'];
+    rua: FieldOutputTypes['public']['Usuario']['rua'];
+    telefone: FieldOutputTypes['public']['Usuario']['telefone'];
+    uf: FieldOutputTypes['public']['Usuario']['uf'];
+    pedidos: public_Pedido[];
+    produtos: public_Produto[];
+    readonly [RelationKeys]?: 'pedidos' | 'produtos';
   };
 }
 
 export declare const models: {
   public: {
+    Favorito: Models.public_Favorito;
+    NewsletterInscricao: Models.public_NewsletterInscricao;
     Pedido: Models.public_Pedido;
     PedidoItem: Models.public_PedidoItem;
+    Produto: Models.public_Produto;
+    ProdutoVariante: Models.public_ProdutoVariante;
+    Usuario: Models.public_Usuario;
   };
 };
 
@@ -382,8 +462,121 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly favoritos: {
+              columns: {
+                readonly criado_em: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly neon_user_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly produto_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'favoritos_pkey' };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['neon_user_id', 'produto_id'];
+                  readonly name: 'favoritos_neon_user_id_produto_id_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'favoritos_neon_user_id_idx';
+                  readonly columns: readonly ['neon_user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'favoritos';
+                    readonly columns: readonly ['produto_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'produtos';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'favoritos_produto_id_fkey';
+                },
+              ];
+            };
+            readonly newsletter_inscricoes: {
+              columns: {
+                readonly criado_em: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'newsletter_inscricoes_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['email'];
+                  readonly name: 'newsletter_inscricoes_email_key';
+                },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly pedido_itens: {
               columns: {
+                readonly cor: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int8';
                   readonly codecId: 'pg/int8number@1';
@@ -422,6 +615,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sku: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
                   readonly many: false;
                 };
                 readonly tamanho: {
@@ -570,6 +773,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly usuario_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id']; readonly name: 'pedidos_pkey' };
               uniques: readonly [
@@ -578,6 +787,428 @@ type ContractBase = Omit<
               indexes: readonly [
                 {
                   readonly name: 'pedidos_criado_em_idx';
+                  readonly columns: readonly [
+                    { readonly name: 'criado_em'; readonly direction: 'desc' },
+                  ];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'pedidos_usuario_id_idx';
+                  readonly columns: readonly ['usuario_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'pedidos';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'pedidos_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly produto_variantes: {
+              columns: {
+                readonly codigo_cor: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cor: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly estoque: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly preco_centavos: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly produto_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sku: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tamanho: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'produto_variantes_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['produto_id', 'cor', 'tamanho'];
+                  readonly name: 'produto_variantes_produto_id_cor_tamanho_key';
+                },
+                { readonly columns: readonly ['sku']; readonly name: 'produto_variantes_sku_key' },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'produto_variantes_produto_id_idx';
+                  readonly columns: readonly ['produto_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'produto_variantes';
+                    readonly columns: readonly ['produto_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'produtos';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'produto_variantes_produto_id_fkey';
+                },
+              ];
+            };
+            readonly produtos: {
+              columns: {
+                readonly avaliacao_decimas: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 48>;
+                  };
+                  readonly many: false;
+                };
+                readonly categoria: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'Feminino'>;
+                  };
+                  readonly many: false;
+                };
+                readonly colecao: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'Essenciais'>;
+                  };
+                  readonly many: false;
+                };
+                readonly cores: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/jsonb@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly criado_em: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly descricao_curta: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly descricao_longa: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly galeria: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly imagem: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lancamento: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly mais_vendido: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly materiais: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly nome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly oferta: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly preco_antigo_centavos: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly preco_centavos: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sku: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly slug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tag: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly total_avaliacoes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly usuario_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'produtos_pkey' };
+              uniques: readonly [
+                { readonly columns: readonly ['sku']; readonly name: 'produtos_sku_key' },
+                { readonly columns: readonly ['slug']; readonly name: 'produtos_slug_key' },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'produtos_categoria_idx';
+                  readonly columns: readonly ['categoria'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'produtos_usuario_id_idx';
+                  readonly columns: readonly ['usuario_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'produtos';
+                    readonly columns: readonly ['usuario_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'usuarios';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'produtos_usuario_id_fkey';
+                },
+              ];
+            };
+            readonly usuarios: {
+              columns: {
+                readonly bairro: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cep: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cidade: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly complemento: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly criado_em: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8number@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly nome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly numero_endereco: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rua: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly telefone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly uf: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id']; readonly name: 'usuarios_pkey' };
+              uniques: readonly [
+                { readonly columns: readonly ['email']; readonly name: 'usuarios_email_key' },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'usuarios_criado_em_idx';
                   readonly columns: readonly [
                     { readonly name: 'criado_em'; readonly direction: 'desc' },
                   ];
@@ -597,16 +1228,105 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly favoritos: { readonly namespace: 'public' & NamespaceId; readonly model: 'Favorito' };
+    readonly newsletter_inscricoes: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NewsletterInscricao';
+    };
     readonly pedido_itens: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PedidoItem';
     };
     readonly pedidos: { readonly namespace: 'public' & NamespaceId; readonly model: 'Pedido' };
+    readonly produto_variantes: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProdutoVariante';
+    };
+    readonly produtos: { readonly namespace: 'public' & NamespaceId; readonly model: 'Produto' };
+    readonly usuarios: { readonly namespace: 'public' & NamespaceId; readonly model: 'Usuario' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Favorito: {
+            readonly fields: {
+              readonly criadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
+              readonly neonUserId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly produtoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly produto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Produto';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['produtoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'favoritos';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly criadoEm: { readonly column: 'criado_em' };
+                readonly id: { readonly column: 'id' };
+                readonly neonUserId: { readonly column: 'neon_user_id' };
+                readonly produtoId: { readonly column: 'produto_id' };
+              };
+            };
+          };
+          readonly NewsletterInscricao: {
+            readonly fields: {
+              readonly criadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'newsletter_inscricoes';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly criadoEm: { readonly column: 'criado_em' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+              };
+            };
+          };
           readonly Pedido: {
             readonly fields: {
               readonly bairro: {
@@ -681,6 +1401,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly usuarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
             };
             readonly relations: {
               readonly itens: {
@@ -692,6 +1416,18 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['pedidoId'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
             };
@@ -716,11 +1452,16 @@ type ContractBase = Omit<
                 readonly telefone: { readonly column: 'telefone' };
                 readonly totalCentavos: { readonly column: 'total_centavos' };
                 readonly uf: { readonly column: 'uf' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
               };
             };
           };
           readonly PedidoItem: {
             readonly fields: {
+              readonly cor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
@@ -745,6 +1486,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly sku: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly tamanho: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
@@ -768,13 +1513,338 @@ type ContractBase = Omit<
               readonly table: 'pedido_itens';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly cor: { readonly column: 'cor' };
                 readonly id: { readonly column: 'id' };
                 readonly nome: { readonly column: 'nome' };
                 readonly pedidoId: { readonly column: 'pedido_id' };
                 readonly precoCentavos: { readonly column: 'preco_centavos' };
                 readonly produtoId: { readonly column: 'produto_id' };
                 readonly qtd: { readonly column: 'qtd' };
+                readonly sku: { readonly column: 'sku' };
                 readonly tamanho: { readonly column: 'tamanho' };
+              };
+            };
+          };
+          readonly Produto: {
+            readonly fields: {
+              readonly avaliacaoDecimas: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly categoria: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly colecao: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cores: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly criadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly descricaoCurta: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descricaoLonga: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly galeria: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly imagem: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lancamento: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly maisVendido: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly materiais: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly oferta: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly precoAntigoCentavos: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly precoCentavos: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sku: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly slug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tag: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly totalAvaliacoes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly usuarioId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
+            };
+            readonly relations: {
+              readonly favoritos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Favorito';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['produtoId'];
+                };
+              };
+              readonly usuario: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['usuarioId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly variantes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProdutoVariante';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['produtoId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'produtos';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly avaliacaoDecimas: { readonly column: 'avaliacao_decimas' };
+                readonly categoria: { readonly column: 'categoria' };
+                readonly colecao: { readonly column: 'colecao' };
+                readonly cores: { readonly column: 'cores' };
+                readonly criadoEm: { readonly column: 'criado_em' };
+                readonly descricaoCurta: { readonly column: 'descricao_curta' };
+                readonly descricaoLonga: { readonly column: 'descricao_longa' };
+                readonly galeria: { readonly column: 'galeria' };
+                readonly id: { readonly column: 'id' };
+                readonly imagem: { readonly column: 'imagem' };
+                readonly lancamento: { readonly column: 'lancamento' };
+                readonly maisVendido: { readonly column: 'mais_vendido' };
+                readonly materiais: { readonly column: 'materiais' };
+                readonly nome: { readonly column: 'nome' };
+                readonly oferta: { readonly column: 'oferta' };
+                readonly precoAntigoCentavos: { readonly column: 'preco_antigo_centavos' };
+                readonly precoCentavos: { readonly column: 'preco_centavos' };
+                readonly sku: { readonly column: 'sku' };
+                readonly slug: { readonly column: 'slug' };
+                readonly tag: { readonly column: 'tag' };
+                readonly totalAvaliacoes: { readonly column: 'total_avaliacoes' };
+                readonly usuarioId: { readonly column: 'usuario_id' };
+              };
+            };
+          };
+          readonly ProdutoVariante: {
+            readonly fields: {
+              readonly codigoCor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly estoque: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
+              readonly precoCentavos: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly produtoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sku: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tamanho: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+            };
+            readonly relations: {
+              readonly produto: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Produto';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['produtoId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'produto_variantes';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly codigoCor: { readonly column: 'codigo_cor' };
+                readonly cor: { readonly column: 'cor' };
+                readonly estoque: { readonly column: 'estoque' };
+                readonly id: { readonly column: 'id' };
+                readonly precoCentavos: { readonly column: 'preco_centavos' };
+                readonly produtoId: { readonly column: 'produto_id' };
+                readonly sku: { readonly column: 'sku' };
+                readonly tamanho: { readonly column: 'tamanho' };
+              };
+            };
+          };
+          readonly Usuario: {
+            readonly fields: {
+              readonly bairro: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cep: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cidade: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly complemento: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly criadoEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8number@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly numeroEndereco: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rua: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly telefone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly uf: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly pedidos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Pedido';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+              readonly produtos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Produto';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['usuarioId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'usuarios';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly bairro: { readonly column: 'bairro' };
+                readonly cep: { readonly column: 'cep' };
+                readonly cidade: { readonly column: 'cidade' };
+                readonly complemento: { readonly column: 'complemento' };
+                readonly criadoEm: { readonly column: 'criado_em' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly nome: { readonly column: 'nome' };
+                readonly numeroEndereco: { readonly column: 'numero_endereco' };
+                readonly rua: { readonly column: 'rua' };
+                readonly telefone: { readonly column: 'telefone' };
+                readonly uf: { readonly column: 'uf' };
               };
             };
           };
