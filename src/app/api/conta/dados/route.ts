@@ -1,5 +1,6 @@
+import { cookies } from "next/headers";
 import { obterSessao } from "@/lib/auth/sessao";
-import { buscarPerfil } from "@/lib/conta";
+import { buscarPerfil, excluirDadosPessoais } from "@/lib/conta";
 
 export async function GET() {
   const sessao = await obterSessao();
@@ -17,4 +18,16 @@ export async function GET() {
     },
     { headers: { "Content-Disposition": 'attachment; filename="she-chinelos-meus-dados.json"' } },
   );
+}
+
+export async function DELETE() {
+  const sessao = await obterSessao();
+  if (!sessao) return Response.json({ erro: "Não autorizado." }, { status: 401 });
+
+  const resultado = await excluirDadosPessoais(sessao);
+  // Remove também o cookie de sessão em cache do Neon Auth (válido por até 5 min),
+  // para que a conta excluída não seja recriada na próxima requisição.
+  const jar = await cookies();
+  for (const cookie of jar.getAll()) jar.delete(cookie.name);
+  return Response.json(resultado);
 }

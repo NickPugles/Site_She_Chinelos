@@ -84,6 +84,8 @@ export function PainelCliente({ sessao, usuario, enderecos: enderecosIniciais, p
   const [enderecos, setEnderecos] = useState(enderecosIniciais);
   const [mensagem, setMensagem] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
   const [novoEndereco, setNovoEndereco] = useState<Record<string, string>>({
     rotulo: "Casa", destinatario: sessao.nome, cep: "", rua: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "",
   });
@@ -359,7 +361,45 @@ export function PainelCliente({ sessao, usuario, enderecos: enderecosIniciais, p
                 Gerenciar favoritos
               </Link>
             </div>
-            <p className="pt-2 text-xs text-texto-suave">Para solicitar correção ou exclusão de dados, entre em contato pelo e-mail de atendimento informado no rodapé.</p>
+            <p className="pt-2 text-xs text-texto-suave">Para solicitar correção de dados, entre em contato pelo e-mail de atendimento informado no rodapé.</p>
+
+            <div className="mt-6 rounded-xl border border-red-200 bg-red-50/70 p-4">
+              <h3 className="text-sm font-bold text-red-800">Exclusão de dados (LGPD)</h3>
+              <p className="mt-1 text-xs leading-5 text-red-800">
+                Apaga seus dados cadastrais, endereços, favoritos e inscrição na newsletter, e anonimiza os pedidos
+                (mantendo apenas os valores para fins fiscais, sem identificá-lo). Esta ação é definitiva e você sairá da conta.
+              </p>
+              {!confirmandoExclusao ? (
+                <button type="button" onClick={() => setConfirmandoExclusao(true)}
+                  className="mt-3 rounded-full border border-red-700 px-5 py-2 text-xs font-bold text-red-800 transition hover:bg-red-100">
+                  Excluir meus dados
+                </button>
+              ) : (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button type="button" onClick={() => setConfirmandoExclusao(false)} disabled={excluindo}
+                    className="rounded-full border border-neutral-400 px-5 py-2 text-xs font-semibold text-neutral-700">
+                    Cancelar
+                  </button>
+                  <button type="button" disabled={excluindo} onClick={async () => {
+                    setExcluindo(true);
+                    const resp = await fetch("/api/conta/dados", { method: "DELETE" });
+                    const dados = (await resp.json().catch(() => ({}))) as { ok?: boolean; aviso?: string };
+                    if (!resp.ok || !dados.ok) {
+                      setExcluindo(false);
+                      setMensagem({ tipo: "erro", texto: "Não foi possível excluir seus dados. Tente novamente ou contate o atendimento." });
+                      return;
+                    }
+                    await authClient.signOut();
+                    if (dados.aviso) window.alert(dados.aviso);
+                    router.push("/");
+                    router.refresh();
+                  }}
+                    className="rounded-full bg-red-700 px-5 py-2 text-xs font-bold text-white disabled:opacity-60">
+                    {excluindo ? "Excluindo..." : "Confirmar exclusão definitiva"}
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
         )}
       </div>

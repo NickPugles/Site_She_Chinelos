@@ -247,6 +247,43 @@ const invalido = await json("/api/pedidos", {
 });
 check("checkout rejeita estoque/dados inválidos", invalido.status === 422, `status=${invalido.status}`);
 
+// 9. LGPD: exclusão de dados em autosserviço com anonimização de pedidos
+const cookiesAdmin = cookies;
+cookies = new Map();
+const emailLgpd = `lgpd.${Date.now()}@exemplo.invalid`;
+const cadLgpd = await json("/api/auth/sign-up/email", {
+  method: "POST",
+  body: JSON.stringify({ name: "Cliente LGPD", email: emailLgpd, password: senha }),
+});
+check("cadastro de titular para exclusão LGPD", cadLgpd.status === 200, `status=${cadLgpd.status}`);
+const pedidoLgpd = await json("/api/pedidos", {
+  method: "POST",
+  body: JSON.stringify({
+    dados: { nome: "Cliente LGPD", cpf: "123.456.789-09", email: emailLgpd, telefone: "11 99999-8888", cep: "01310-100", rua: "Avenida Paulista", numero: "100", complemento: "", bairro: "Bela Vista", cidade: "São Paulo", uf: "SP" },
+    pagamento: "Pix",
+    neonUserId: cadLgpd.data?.user?.id,
+    itens: [{ id: "p1", cor: "Rosa Floral", tamanho: 33, qtd: 1 }],
+  }),
+});
+check("pedido criado antes da exclusão LGPD", pedidoLgpd.status === 201 && Boolean(pedidoLgpd.data?.numero));
+const excluirLgpd = await json("/api/conta/dados", { method: "DELETE" });
+check("DELETE /api/conta/dados (exclusão LGPD)", excluirLgpd.status === 200 && excluirLgpd.data?.ok === true, JSON.stringify(excluirLgpd.data));
+const aposExcluir = await json("/api/conta/dados");
+check("sessão invalidada após exclusão LGPD", aposExcluir.status === 401, `status=${aposExcluir.status}`);
+const [restoUsuario] = await sql`select count(*)::int as n from usuarios where lower(email) = ${emailLgpd}`;
+const [restoFavoritos] = await sql`select count(*)::int as n from favoritos where neon_user_id = ${cadLgpd.data?.user?.id ?? ""}`;
+const [pedidoAnonimizado] = await sql`select nome, email, cpf, telefone, cep, neon_user_id from pedidos where numero = ${pedidoLgpd.data?.numero ?? ""}`;
+check("dados cadastrais e favoritos apagados", restoUsuario.n === 0 && restoFavoritos.n === 0);
+check("pedido anonimizado sem dados pessoais",
+  pedidoAnonimizado?.nome === "Dados excluídos (LGPD)" && pedidoAnonimizado.email === "anonimizado@lgpd.invalid" && pedidoAnonimizado.cpf === "" && pedidoAnonimizado.telefone === "" && pedidoAnonimizado.cep === "" && pedidoAnonimizado.neon_user_id === null,
+  JSON.stringify(pedidoAnonimizado));
+await sql`update produto_variantes set estoque = ${vAntes.estoque} where produto_id = 'p1' and cor = 'Rosa Floral' and tamanho = 33`;
+await sql`delete from movimentacoes_estoque where pedido_id = (select id from pedidos where numero = ${pedidoLgpd.data?.numero ?? ""})`;
+await sql`delete from pagamentos where pedido_id = (select id from pedidos where numero = ${pedidoLgpd.data?.numero ?? ""})`;
+await sql`delete from entregas where pedido_id = (select id from pedidos where numero = ${pedidoLgpd.data?.numero ?? ""})`;
+await sql`delete from pedidos where numero = ${pedidoLgpd.data?.numero ?? ""}`;
+cookies = cookiesAdmin;
+
 await sql.end();
 const falhas = resultados.filter((r) => !r.ok);
 console.log(`\nTOTAL: ${resultados.length} | OK: ${resultados.length - falhas.length} | FALHAS: ${falhas.length}`);

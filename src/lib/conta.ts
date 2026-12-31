@@ -1,6 +1,7 @@
 import "server-only";
 
 import { bancoDeDados } from "./db";
+import { auth } from "./auth/server";
 import { validarCPF, type DadosCheckout } from "./checkout";
 import { sincronizarUsuarioDaSessao, type Usuario } from "./usuarios";
 import type { SessaoUsuario } from "./auth/sessao";
@@ -416,4 +417,77 @@ export async function validarCupom(
     descontoCentavos: Math.min(subtotalCentavos, Math.max(0, cupom.valor)),
     freteGratis: false,
   };
+}
+
+/**
+ * LGPD: apaga os dados cadastrais do titular e anonimiza os pedidos, mantendo
+ * apenas os registros financeiros/fiscais necessários sem identificar a pessoa.
+ * Depois de limpar o banco da loja, tenta excluir também a conta no Neon Auth.
+ */
+export async function excluirDadosPessoais(
+  sessao: SessaoUsuario,
+): Promise<{ ok: true; contaAuthExcluida: boolean; aviso?: string }> {
+  const sql = bancoDeDados();
+  const email = sessao.email.toLowerCase();
+
+  await sql.begin(async (tx) => {
+    const [linha] = await tx<{ id: string | number }[]>`
+      select id from usuarios
+      where neon_user_id = ${sessao.neonUserId} or lower(email) = ${email}
+      order by (neon_user_id = ${sessao.neonUserId}) desc
+      limit 1
+    `;
+    const usuarioId = linha ? Number(linha.id) : null;
+
+    // Pedidos ficam anonimizados para preservar totais, estoque e auditoria,
+    // sem nome, CPF, contato ou endereço do titular.
+    await tx`
+      update pedidos set
+        nome = 'Dados excluídos (LGPD)',
+        email = 'anonimizado@lgpd.invalid',
+        cpf = '',
+        telefone = '',
+        cep = '',
+        rua = '',
+        numero_endereco = '',
+        complemento = '',
+        bairro = '',
+        cidade = '',
+        uf = '--',
+        usuario_id = null,
+        neon_user_id = null
+      where neon_user_id = ${sessao.neonUserId}
+         or usuario_id = ${usuarioId}
+         or lower(email) = ${email}
+    `;
+
+    await tx`update movimentacoes_estoque set responsavel = 'Dados excluídos (LGPD)' where lower(responsavel) = ${email}`;
+    await tx`delete from logs_admin where neon_user_id = ${sessao.neonUserId}`;
+    await tx`delete from favoritos where neon_user_id = ${sessao.neonUserId}`;
+    await tx`
+      delete from carrinho_itens
+      where carrinho_id in (select id from carrinhos where neon_user_id = ${sessao.neonUserId})
+    `;
+    await tx`delete from carrinhos where neon_user_id = ${sessao.neonUserId}`;
+    await tx`delete from newsletter_inscricoes where lower(email) = ${email}`;
+    await tx`delete from enderecos where usuario_id = ${usuarioId}`;
+    await tx`delete from clientes where usuario_id = ${usuarioId}`;
+    await tx`delete from usuarios where id = ${usuarioId}`;
+  });
+
+  try {
+    await auth.deleteUser({});
+    return { ok: true, contaAuthExcluida: true };
+  } catch {
+    try {
+      await auth.signOut({});
+    } catch {
+      /* a sessão expira naturalmente; os dados da loja já foram removidos */
+    }
+    return {
+      ok: true,
+      contaAuthExcluida: false,
+      aviso: "Os dados da loja foram excluídos/anonimizados. A conta de login permanece no provedor de autenticação; solicite a exclusão dela pelo atendimento.",
+    };
+  }
 }
