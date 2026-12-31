@@ -50,6 +50,7 @@ async function papelNoBanco(
 
 /** Camada de acesso à sessão: sempre valida no Neon Auth e consulta o papel no banco. */
 export const obterSessao = cache(async (): Promise<SessaoUsuario | null> => {
+  if (!auth) return null;
   try {
     const { data } = await auth.getSession();
     const usuario = data?.user;

@@ -475,6 +475,14 @@ export async function excluirDadosPessoais(
     await tx`delete from usuarios where id = ${usuarioId}`;
   });
 
+  if (!auth) {
+    return {
+      ok: true,
+      contaAuthExcluida: false,
+      aviso: "Os dados da loja foram excluídos/anonimizados. A conta de autenticação não está configurada neste ambiente.",
+    };
+  }
+
   try {
     await auth.deleteUser({});
     return { ok: true, contaAuthExcluida: true };
