@@ -10,16 +10,20 @@ export async function POST(request: Request) {
   const texto = await request.text();
   if (texto.length > 4_000) return Response.json({ erro: "Requisição grande demais." }, { status: 413 });
 
-  let corpo: { cpf?: unknown; aceiteLgpd?: unknown };
+  let corpo: { cpf?: unknown; aceiteLgpd?: unknown; nome?: unknown };
   try {
     corpo = JSON.parse(texto) as typeof corpo;
   } catch {
     return Response.json({ erro: "JSON inválido." }, { status: 400 });
   }
 
+  const nome = typeof corpo.nome === "string" ? corpo.nome.trim() : "";
   const cpf = typeof corpo.cpf === "string" ? corpo.cpf.trim() : "";
   const usuarioId = await sincronizarUsuarioDaSessao(sessao);
   const sql = bancoDeDados();
+  if (nome.length >= 2) {
+    await sql`update usuarios set nome = ${nome.slice(0, 120)}, atualizado_em = now() where id = ${usuarioId}`;
+  }
   if (cpf) {
     await sql`update usuarios set cpf = ${cpf}, atualizado_em = now() where id = ${usuarioId}`;
   }

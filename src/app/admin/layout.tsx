@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginAdmin } from "@/components/admin/LoginAdmin";
 import { obterSessao } from "@/lib/auth/sessao";
@@ -15,6 +15,7 @@ const ITENS = [
   { href: "/admin/produtos", rotulo: "Produtos" },
   { href: "/admin/estoque", rotulo: "Estoque e movimentações" },
   { href: "/admin/pedidos", rotulo: "Pedidos, pagamentos e entregas" },
+  { href: "/admin/perfil", rotulo: "Meu perfil" },
   { href: "/admin/logs", rotulo: "Logs de operação" },
 ];
 
@@ -37,7 +38,9 @@ export default async function Layout({ children }: LayoutProps<"/admin">) {
           <p className="mt-1 text-sm text-texto-suave">Operação real da loja: catálogo, estoque por variante, pedidos e auditoria.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-texto-suave">{sessao.email}</span>
+          <Link href="/admin/perfil" className="text-xs font-semibold text-rosa-escuro underline underline-offset-2">
+            {sessao.nome} · {sessao.email}
+          </Link>
           <Link href="/" className="rounded-full border border-rosa-escuro px-5 py-2 text-sm font-semibold text-rosa-escuro transition hover:bg-rosa-claro">
             Voltar à loja
           </Link>

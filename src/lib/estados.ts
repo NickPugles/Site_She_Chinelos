@@ -28,7 +28,7 @@ export const STATUS_PAGAMENTO = [
 export const GRUPOS_STATUS_PEDIDO = [
   { valor: "todos", rotulo: "Todos os pedidos" },
   { valor: "a_fazer", rotulo: "Pedidos a fazer" },
-  { valor: "em_andamento", rotulo: "Pedidos em andamento" },
+  { valor: "em_andamento", rotulo: "Fazendo" },
   { valor: "concluidos", rotulo: "Pedidos concluídos" },
 ] as const;
 
