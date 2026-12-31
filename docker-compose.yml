@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      # Dentro da rede do compose o banco é alcançado pelo nome do serviço.
+      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-she}:${POSTGRES_PASSWORD:-she}@postgres:5432/${POSTGRES_DB:-she_chinelos}}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    ports:
+      # Exposto no host para ferramentas locais e para `npm run dev` fora do container.
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-she}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-she}
+      POSTGRES_DB: ${POSTGRES_DB:-she_chinelos}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+      # Volume recém-criado: o Postgres aplica o esquema no primeiro boot.
+      # Para um volume que já existe, use `npm run db:migrate`.
+      - ./src/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-she} -d ${POSTGRES_DB:-she_chinelos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  dados-postgres:

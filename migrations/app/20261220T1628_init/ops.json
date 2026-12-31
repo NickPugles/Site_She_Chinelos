@@ -1,0 +1,315 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.pedido_itens",
+    "label": "Create table \"pedido_itens\"",
+    "summary": "Creates table \"pedido_itens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pedido_itens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"pedido_itens\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedido_itens\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"pedido_itens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"pedido_itens\"",
+        "sql": "CREATE TABLE \"public\".\"pedido_itens\" (\n  \"id\" BIGSERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"pedido_id\" int8 NOT NULL,\n  \"preco_centavos\" int4 NOT NULL,\n  \"produto_id\" text NOT NULL,\n  \"qtd\" int4 NOT NULL,\n  \"tamanho\" int2,\n  CONSTRAINT \"pedido_itens_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"pedido_itens_preco_centavos_check\" CHECK ((preco_centavos >= 0)),\n  CONSTRAINT \"pedido_itens_qtd_check\" CHECK ((qtd > 0))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"pedido_itens\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"pedido_itens\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"pedido_itens\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.pedidos",
+    "label": "Create table \"pedidos\"",
+    "summary": "Creates table \"pedidos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pedidos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"pedidos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedidos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"pedidos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"pedidos\"",
+        "sql": "CREATE TABLE \"public\".\"pedidos\" (\n  \"bairro\" text NOT NULL,\n  \"cep\" text NOT NULL,\n  \"cidade\" text NOT NULL,\n  \"complemento\" text DEFAULT '' NOT NULL,\n  \"criado_em\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"frete_centavos\" int4 NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"numero\" text NOT NULL,\n  \"numero_endereco\" text NOT NULL,\n  \"pagamento\" text NOT NULL,\n  \"rua\" text NOT NULL,\n  \"subtotal_centavos\" int4 NOT NULL,\n  \"telefone\" text NOT NULL,\n  \"total_centavos\" int4 NOT NULL,\n  \"uf\" text NOT NULL,\n  CONSTRAINT \"pedidos_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"pedidos_frete_centavos_check\" CHECK ((frete_centavos >= 0)),\n  CONSTRAINT \"pedidos_subtotal_centavos_check\" CHECK ((subtotal_centavos >= 0)),\n  CONSTRAINT \"pedidos_total_centavos_check\" CHECK ((total_centavos >= 0)),\n  CONSTRAINT \"pedidos_uf_check\" CHECK ((char_length(uf) = 2))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"pedidos\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"pedidos\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"pedidos\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.pedidos.pedidos_numero_key",
+    "label": "Add unique constraint on \"pedidos\" (numero)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "pedidos_numero_key",
+        "table": "pedidos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pedidos_numero_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedidos_numero_key",
+          "public",
+          "\"public\".\"pedidos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"pedidos_numero_key\" on \"pedidos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"pedidos_numero_key\"",
+        "sql": "ALTER TABLE \"public\".\"pedidos\" ADD CONSTRAINT \"pedidos_numero_key\" UNIQUE (\"numero\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"pedidos_numero_key\" exists on (numero)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "pedidos_numero_key",
+          "public",
+          "\"public\".\"pedidos\"",
+          "u",
+          "[\"numero\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pedido_itens.pedido_itens_pedido_id_idx",
+    "label": "Create index \"pedido_itens_pedido_id_idx\" on \"pedido_itens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pedido_itens_pedido_id_idx",
+        "table": "pedido_itens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pedido_itens_pedido_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedido_itens_pedido_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"pedido_itens_pedido_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pedido_itens_pedido_id_idx\"",
+        "sql": "CREATE INDEX \"pedido_itens_pedido_id_idx\" ON \"public\".\"pedido_itens\" (\"pedido_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pedido_itens_pedido_id_idx\" exists on \"pedido_itens\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"pedido_itens_pedido_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"pedido_itens\"",
+          "btree",
+          "[\"pedido_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pedidos.pedidos_criado_em_idx",
+    "label": "Create index \"pedidos_criado_em_idx\" on \"pedidos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pedidos_criado_em_idx",
+        "table": "pedidos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pedidos_criado_em_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedidos_criado_em_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"pedidos_criado_em_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pedidos_criado_em_idx\"",
+        "sql": "CREATE INDEX \"pedidos_criado_em_idx\" ON \"public\".\"pedidos\" (\"criado_em\" DESC)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pedidos_criado_em_idx\" exists on \"pedidos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"pedidos_criado_em_idx\"",
+          "i",
+          "I",
+          "\"public\".\"pedidos\"",
+          "btree",
+          "[\"criado_em\"]",
+          "[3]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pedido_itens.pedido_itens_pedido_id_fkey",
+    "label": "Add foreign key \"pedido_itens_pedido_id_fkey\" on \"pedido_itens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pedido_itens_pedido_id_fkey",
+        "table": "pedido_itens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pedido_itens_pedido_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedido_itens_pedido_id_fkey",
+          "public",
+          "\"public\".\"pedido_itens\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"pedido_itens_pedido_id_fkey\" on \"pedido_itens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pedido_itens_pedido_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pedido_itens\"\nADD CONSTRAINT \"pedido_itens_pedido_id_fkey\"\nFOREIGN KEY (\"pedido_id\")\nREFERENCES \"public\".\"pedidos\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pedido_itens_pedido_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "pedido_itens_pedido_id_fkey",
+          "public",
+          "\"public\".\"pedido_itens\"",
+          "f",
+          "[\"pedido_id\"]",
+          "\"public\".\"pedidos\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

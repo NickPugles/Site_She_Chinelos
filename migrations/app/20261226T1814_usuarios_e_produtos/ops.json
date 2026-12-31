@@ -1,0 +1,459 @@
+[
+  {
+    "id": "table.produtos",
+    "label": "Create table \"produtos\"",
+    "summary": "Creates table \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"produtos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"produtos\"",
+        "sql": "CREATE TABLE \"public\".\"produtos\" (\n  \"criado_em\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"descricao_curta\" text NOT NULL,\n  \"descricao_longa\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"imagem\" text NOT NULL,\n  \"nome\" text NOT NULL,\n  \"preco_antigo_centavos\" int4,\n  \"preco_centavos\" int4 NOT NULL,\n  \"tag\" text,\n  \"usuario_id\" int8,\n  CONSTRAINT \"produtos_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"produtos_preco_antigo_centavos_check\" CHECK ((preco_antigo_centavos >= 0)),\n  CONSTRAINT \"produtos_preco_centavos_check\" CHECK ((preco_centavos >= 0))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"produtos\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"produtos\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"produtos\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.usuarios",
+    "label": "Create table \"usuarios\"",
+    "summary": "Creates table \"usuarios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"usuarios\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"usuarios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"usuarios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"usuarios\"",
+        "sql": "CREATE TABLE \"public\".\"usuarios\" (\n  \"bairro\" text NOT NULL,\n  \"cep\" text NOT NULL,\n  \"cidade\" text NOT NULL,\n  \"complemento\" text DEFAULT '' NOT NULL,\n  \"criado_em\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"numero_endereco\" text NOT NULL,\n  \"rua\" text NOT NULL,\n  \"telefone\" text NOT NULL,\n  \"uf\" text NOT NULL,\n  CONSTRAINT \"usuarios_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"usuarios_uf_check\" CHECK ((char_length(uf) = 2))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"usuarios\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"usuarios\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"usuarios\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.pedidos.usuario_id",
+    "label": "Add column \"usuario_id\" to \"pedidos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "usuario_id",
+        "table": "pedidos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"usuario_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedidos",
+          "usuario_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"usuario_id\" on \"pedidos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"usuario_id\"",
+        "sql": "ALTER TABLE \"public\".\"pedidos\" ADD COLUMN \"usuario_id\" int8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"usuario_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "pedidos",
+          "usuario_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"usuario_id\" on \"pedidos\""
+        }
+      },
+      {
+        "description": "verify column \"usuario_id\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "pedidos",
+          "usuario_id",
+          "bigint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.usuarios.usuarios_email_key",
+    "label": "Add unique constraint on \"usuarios\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "usuarios_email_key",
+        "table": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"usuarios_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "usuarios_email_key",
+          "public",
+          "\"public\".\"usuarios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"usuarios_email_key\" on \"usuarios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"usuarios_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"usuarios\" ADD CONSTRAINT \"usuarios_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"usuarios_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "usuarios_email_key",
+          "public",
+          "\"public\".\"usuarios\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pedidos.pedidos_usuario_id_idx",
+    "label": "Create index \"pedidos_usuario_id_idx\" on \"pedidos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pedidos_usuario_id_idx",
+        "table": "pedidos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pedidos_usuario_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pedidos_usuario_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"pedidos_usuario_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pedidos_usuario_id_idx\"",
+        "sql": "CREATE INDEX \"pedidos_usuario_id_idx\" ON \"public\".\"pedidos\" (\"usuario_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pedidos_usuario_id_idx\" exists on \"pedidos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"pedidos_usuario_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"pedidos\"",
+          "btree",
+          "[\"usuario_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.produtos.produtos_usuario_id_idx",
+    "label": "Create index \"produtos_usuario_id_idx\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "produtos_usuario_id_idx",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"produtos_usuario_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"produtos_usuario_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"produtos_usuario_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"produtos_usuario_id_idx\"",
+        "sql": "CREATE INDEX \"produtos_usuario_id_idx\" ON \"public\".\"produtos\" (\"usuario_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"produtos_usuario_id_idx\" exists on \"produtos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"produtos_usuario_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"produtos\"",
+          "btree",
+          "[\"usuario_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.usuarios.usuarios_criado_em_idx",
+    "label": "Create index \"usuarios_criado_em_idx\" on \"usuarios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "usuarios_criado_em_idx",
+        "table": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"usuarios_criado_em_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"usuarios_criado_em_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"usuarios_criado_em_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"usuarios_criado_em_idx\"",
+        "sql": "CREATE INDEX \"usuarios_criado_em_idx\" ON \"public\".\"usuarios\" (\"criado_em\" DESC)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"usuarios_criado_em_idx\" exists on \"usuarios\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"usuarios_criado_em_idx\"",
+          "i",
+          "I",
+          "\"public\".\"usuarios\"",
+          "btree",
+          "[\"criado_em\"]",
+          "[3]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.produtos.produtos_usuario_id_fkey",
+    "label": "Add foreign key \"produtos_usuario_id_fkey\" on \"produtos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "produtos_usuario_id_fkey",
+        "table": "produtos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"produtos_usuario_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "produtos_usuario_id_fkey",
+          "public",
+          "\"public\".\"produtos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"produtos_usuario_id_fkey\" on \"produtos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"produtos_usuario_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"produtos\"\nADD CONSTRAINT \"produtos_usuario_id_fkey\"\nFOREIGN KEY (\"usuario_id\")\nREFERENCES \"public\".\"usuarios\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"produtos_usuario_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "produtos_usuario_id_fkey",
+          "public",
+          "\"public\".\"produtos\"",
+          "f",
+          "[\"usuario_id\"]",
+          "\"public\".\"usuarios\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pedidos.pedidos_usuario_id_fkey",
+    "label": "Add foreign key \"pedidos_usuario_id_fkey\" on \"pedidos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pedidos_usuario_id_fkey",
+        "table": "pedidos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pedidos_usuario_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pedidos_usuario_id_fkey",
+          "public",
+          "\"public\".\"pedidos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"pedidos_usuario_id_fkey\" on \"pedidos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pedidos_usuario_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pedidos\"\nADD CONSTRAINT \"pedidos_usuario_id_fkey\"\nFOREIGN KEY (\"usuario_id\")\nREFERENCES \"public\".\"usuarios\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pedidos_usuario_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "pedidos_usuario_id_fkey",
+          "public",
+          "\"public\".\"pedidos\"",
+          "f",
+          "[\"usuario_id\"]",
+          "\"public\".\"usuarios\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  }
+]

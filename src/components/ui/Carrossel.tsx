@@ -55,7 +55,8 @@ export function Carrossel() {
             src={slide.imagem}
             alt=""
             fill
-            priority={posicao === 0}
+            loading={posicao === 0 ? "eager" : "lazy"}
+            fetchPriority={posicao === 0 ? "high" : "auto"}
             sizes="100vw"
             className="object-cover"
           />

@@ -2,17 +2,44 @@
   "name": "she-chinelos",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/migrar.mjs",
+    "admin:promover": "node scripts/admin-promover.mjs",
+    "prisma:emit": "prisma contract emit",
+    "prisma:format": "prisma contract format",
+    "migration:plan": "prisma migration plan",
+    "db:migrate:prisma": "prisma db migrate",
+    "db:sign": "prisma db sign",
+    "db:verify": "prisma db verify",
+    "db:schema": "prisma db schema",
+    "seed": "tsx src/prisma/seed.ts",
+    "verificar:prisma": "tsx src/prisma/verificar.ts"
   },
   "dependencies": {
+    "@neon/auth": "^0.10.0",
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1",
+    "@prisma/orm-family-sql": "8.0.0-rc.29",
+    "@prisma/orm-framework": "8.0.0-rc.29",
+    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-target-postgres": "8.0.0-rc.29",
+    "@prisma/orm-toolchain": "8.0.0-rc.29",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
     "next": "16.3.6",
+    "pg": "^8.23.1",
+    "postgres": "^4.2.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "temporal-polyfill": "^1.0.9"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -21,7 +48,13 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "prisma": "8.0.0-rc.45",
     "tailwindcss": "^4",
+    "tsx": "4.23.16",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true
   }
 }

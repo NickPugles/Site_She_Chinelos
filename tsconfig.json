@@ -37,6 +37,8 @@
     "**/*.mts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "migrations",
+    "Site_She_Chinelos"
   ]
 }

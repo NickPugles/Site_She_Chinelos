@@ -1,0 +1,202 @@
+name: docker
+
+on:
+  push:
+    branches: [feat/migracao-nextjs, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # O Postgres do compose fica na porta 5432 do host; a CI roda a app daqui.
+      DATABASE_URL: postgres://she:she@localhost:5432/she_chinelos
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Prepara o Node do repositorio
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Versoes
+        run: |
+          docker --version
+          docker compose version
+          node --version
+
+      - name: Sobe app + postgres
+        run: docker compose up --build -d
+
+      - name: Aguarda a app responder em localhost:3000
+        run: |
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000 || true)
+            if [ "$code" = "200" ]; then
+              echo "app respondeu 200 na tentativa $i"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "app nao respondeu a tempo"
+          exit 1
+
+      - name: Verifica rotas servidas pela app
+        run: |
+          for r in / /produto/p1 /carrinho /checkout; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$r")
+            echo "$r -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
+
+      - name: Verifica PostgreSQL saudavel e a porta 5432 no host
+        run: |
+          docker compose exec -T postgres pg_isready -U she -d she_chinelos
+          timeout 5 bash -c '</dev/tcp/127.0.0.1/5432' && echo "porta 5432 aberta no host"
+
+      - name: Verifica que a app nao roda como root
+        run: |
+          uid=$(docker compose exec -T app id -u)
+          echo "uid da app: $uid"
+          [ "$uid" != "0" ] || exit 1
+
+      - name: Confere que o initdb criou as tabelas de pedidos
+        run: |
+          existam=$(docker compose exec -T postgres psql -U she -d she_chinelos -tAc \
+            "SELECT count(*) FROM information_schema.tables
+              WHERE table_schema = 'public' AND table_name IN ('pedidos', 'pedido_itens');")
+          echo "tabelas de pedidos criadas no volume novo: $existam"
+          [ "$existam" = "2" ] || exit 1
+
+      - name: Roda npm run db:migrate num banco que ja existe
+        run: |
+          npm ci
+          npm run db:migrate
+          npm run db:migrate
+
+      - name: Cria um pedido real pela API
+        run: |
+          resposta=$(curl -s -X POST http://localhost:3000/api/pedidos \
+            -H 'Content-Type: application/json' \
+            -d '{"dados":{"nome":"Ana Teste","email":"ana@teste.example","telefone":"11 99999-8888","cep":"01310-100","rua":"Paulista","numero":"100","complemento":"Apto 1","bairro":"Bela Vista","cidade":"Sao Paulo","uf":"sp"},"pagamento":"Pix","itens":[{"id":"p1","tamanho":38,"qtd":2},{"id":"p8","tamanho":35,"qtd":1}]}')
+          echo "resposta: $resposta"
+
+          numero=$(echo "$resposta" | jq -r '.numero // empty')
+          case "$numero" in
+            SC[0-9][0-9][0-9][0-9][0-9][0-9]) echo "pedido criado: $numero" ;;
+            *) echo "a API nao devolveu um numero de pedido"; exit 1 ;;
+          esac
+          echo "NUMERO_PEDIDO_CI=$numero" >> "$GITHUB_ENV"
+
+          # p1 39,90 x2 + p8 22,90 = 102,70 -> acima de 99 -> frete gratis -> 10270 centavos.
+          total=$(docker compose exec -T postgres psql -U she -d she_chinelos -tAc \
+            "SELECT total_centavos FROM pedidos WHERE numero = '$numero';")
+          echo "total gravado: $total centavos"
+          [ "$total" = "10270" ] || exit 1
+
+          itens=$(docker compose exec -T postgres psql -U she -d she_chinelos -tAc \
+            "SELECT count(*) FROM pedido_itens
+              WHERE pedido_id = (SELECT id FROM pedidos WHERE numero = '$numero');")
+          echo "itens gravados: $itens"
+          [ "$itens" = "2" ] || exit 1
+
+      - name: Confere que o servidor recalcula o preco do catalogo
+        run: |
+          status=$(curl -s -o /tmp/fora-do-catalogo.json -w '%{http_code}' -X POST http://localhost:3000/api/pedidos \
+            -H 'Content-Type: application/json' \
+            -d '{"dados":{"nome":"Ana Teste","email":"ana@teste.example","telefone":"11 99999-8888","cep":"01310-100","rua":"Paulista","numero":"100","complemento":"","bairro":"Bela Vista","cidade":"Sao Paulo","uf":"sp"},"pagamento":"Pix","itens":[{"id":"p99","tamanho":38,"qtd":1,"preco":0.01}]}')
+          echo "status: $status"
+          cat /tmp/fora-do-catalogo.json
+          [ "$status" = "422" ] || exit 1
+
+          restantes=$(docker compose exec -T postgres psql -U she -d she_chinelos -tAc "SELECT count(*) FROM pedidos;")
+          echo "pedidos no banco apos a tentativa rejeitada: $restantes"
+          [ "$restantes" = "1" ] || exit 1
+
+      - name: Le o pedido de volta sem expor dado pessoal
+        run: |
+          corpo=$(curl -s "http://localhost:3000/api/pedidos/$NUMERO_PEDIDO_CI")
+          echo "leitura: $corpo"
+          echo "$corpo" | jq -e '.total == 102.7 and (.itens | length == 2) and .pagamento == "Pix"' || exit 1
+
+          if echo "$corpo" | grep -qiE 'email|telefone|cep|rua|bairro|cidade|Ana Teste'; then
+            echo "a API devolveu dado pessoal do cliente"
+            exit 1
+          fi
+
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000/pedido/$NUMERO_PEDIDO_CI")
+          echo "/pedido/$NUMERO_PEDIDO_CI -> $code"
+          [ "$code" = "200" ] || exit 1
+
+          curl -s "http://localhost:3000/pedido/$NUMERO_PEDIDO_CI" | grep -q "$NUMERO_PEDIDO_CI" || exit 1
+
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/pedido/SC000000)
+          echo "/pedido/SC000000 (inexistente) -> $code"
+          [ "$code" = "404" ] || exit 1
+
+      - name: Verifica que os dados sobrevivem a recriar os containers
+        run: |
+          docker compose exec -T postgres psql -U she -d she_chinelos -v ON_ERROR_STOP=1 \
+            -c "CREATE TABLE IF NOT EXISTS teste_persistencia (id serial PRIMARY KEY, criado_em timestamptz NOT NULL DEFAULT now());" \
+            -c "INSERT INTO teste_persistencia DEFAULT VALUES;"
+
+          # down sem -v: destroi os containers e mantem o volume dados-postgres.
+          docker compose down
+          docker compose up -d
+
+          for i in $(seq 1 60); do
+            if docker compose exec -T postgres pg_isready -U she -d she_chinelos >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          # A stack inteira tem de voltar de pe depois de recriar.
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000 || true)
+            if [ "$code" = "200" ]; then
+              echo "app respondeu 200 apos recriar (tentativa $i)"
+              break
+            fi
+            sleep 2
+            if [ "$i" = "60" ]; then
+              echo "app nao voltou a responder apos recriar"
+              exit 1
+            fi
+          done
+
+          total=$(docker compose exec -T postgres psql -U she -d she_chinelos -tAc "SELECT count(*) FROM teste_persistencia;")
+          echo "linhas apos recriar os containers: $total"
+          [ "$total" -ge 1 ]
+
+          # O pedido criado pela API tem de continuar la, lido pelo mesmo endpoint.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000/api/pedidos/$NUMERO_PEDIDO_CI")
+          echo "/api/pedidos/$NUMERO_PEDIDO_CI apos recriar -> $code"
+          [ "$code" = "200" ] || exit 1
+
+      - name: Valida contrato, assinatura e seed do Prisma 8
+        run: |
+          npm run prisma:emit
+          git diff --exit-code -- src/prisma/contract.json src/prisma/contract.d.ts
+          npm run db:sign
+          npm run db:verify
+          npm run seed
+          npm run seed
+          npm run verificar:prisma
+
+      - name: Estado final
+        if: always()
+        run: docker compose ps
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          docker compose logs app
+          docker compose logs postgres
+
+      - name: Derruba tudo
+        if: always()
+        run: docker compose down -v

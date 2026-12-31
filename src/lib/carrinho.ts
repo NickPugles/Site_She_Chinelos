@@ -6,16 +6,21 @@ export const FRETE_GRATIS_ACIMA = 99;
 
 export type ItemCarrinho = {
   id: string;
+  slug: string;
   nome: string;
   preco: number;
+  imagem: string;
   tamanho: Tamanho | null;
+  cor: string;
+  corHex: string;
+  sku: string;
   qtd: number;
 };
 
 export type NovoItem = Omit<ItemCarrinho, "qtd"> & { qtd?: number };
 
-export function chaveDoItem(id: string, tamanho: Tamanho | null): string {
-  return `${id}-${tamanho ?? "unico"}`;
+export function chaveDoItem(id: string, tamanho: Tamanho | null, cor: string): string {
+  return `${id}-${tamanho ?? "unico"}-${cor || "padrao"}`.toLowerCase();
 }
 
 export function lerItens(): ItemCarrinho[] {
@@ -29,16 +34,27 @@ export function lerItens(): ItemCarrinho[] {
     if (!Array.isArray(dados)) return [];
 
     return dados
-      .filter((item): item is ItemCarrinho => {
-        if (typeof item !== "object" || item === null) return false;
-        const candidato = item as Partial<ItemCarrinho>;
-        return (
-          typeof candidato.id === "string" &&
-          typeof candidato.nome === "string" &&
-          typeof candidato.preco === "number"
-        );
+      .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
+      .map((item) => {
+        const id = typeof item.id === "string" ? item.id : "";
+        const nome = typeof item.nome === "string" ? item.nome : "";
+        const preco = typeof item.preco === "number" ? item.preco : NaN;
+        if (!id || !nome || !Number.isFinite(preco)) return null;
+        const qtdBruta = typeof item.qtd === "number" ? item.qtd : 1;
+        return {
+          id,
+          nome,
+          preco,
+          imagem: typeof item.imagem === "string" ? item.imagem : "",
+          tamanho: typeof item.tamanho === "number" ? (item.tamanho as Tamanho) : null,
+          cor: typeof item.cor === "string" ? item.cor : "",
+          corHex: typeof item.corHex === "string" ? item.corHex : "#ddd",
+          sku: typeof item.sku === "string" ? item.sku : "",
+          slug: typeof item.slug === "string" ? item.slug : "",
+          qtd: Math.max(1, Math.min(99, Math.floor(qtdBruta))),
+        } satisfies ItemCarrinho;
       })
-      .map((item) => ({ ...item, qtd: Math.max(1, item.qtd ?? 1) }));
+      .filter((item): item is ItemCarrinho => item !== null);
   } catch {
     return [];
   }
@@ -46,11 +62,10 @@ export function lerItens(): ItemCarrinho[] {
 
 export function gravarItens(itens: ItemCarrinho[]): void {
   if (typeof window === "undefined") return;
-
   try {
     window.localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(itens));
   } catch {
-    /* cota cheia ou storage bloqueado: o carrinho segue apenas em memória */
+    /* storage bloqueado: segue em memória */
   }
 }
 

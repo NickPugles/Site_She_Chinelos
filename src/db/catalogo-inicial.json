@@ -1,0 +1,229 @@
+[
+  {
+    "id": "p1",
+    "sku": "SC-P1",
+    "slug": "chinelo-feminino-floral",
+    "nome": "Chinelo Feminino Floral",
+    "precoCentavos": 3990,
+    "precoAntigoCentavos": null,
+    "imagem": "/imagens/chinelo-1.jpg",
+    "galeria": [
+      "/imagens/chinelo-1.jpg",
+      "/imagens/chinelo-2.jpg"
+    ],
+    "tag": "Novo",
+    "categoria": "Feminino",
+    "colecao": "Primavera",
+    "avaliacaoDecimas": 49,
+    "totalAvaliacoes": 128,
+    "maisVendido": true,
+    "lancamento": true,
+    "oferta": false,
+    "descricaoCurta": "Vários tamanhos e cores",
+    "descricaoLonga": "Chinelo personalizado com estampa floral, feito sob medida para o seu estilo. Conforto e qualidade para o seu dia a dia.",
+    "materiais": "Palmilha em EVA acolchoado, tira em PVC macio com estampa floral de alta definição e solado antiderrapante.",
+    "cores": [
+      { "nome": "Rosa Floral", "hex": "#e87aa8" },
+      { "nome": "Lavanda", "hex": "#b39ddb" },
+      { "nome": "Branco Perolado", "hex": "#f4efe9" }
+    ]
+  },
+  {
+    "id": "p2",
+    "sku": "SC-P2",
+    "slug": "chinelo-personalizado-premium",
+    "nome": "Chinelo Personalizado Premium",
+    "precoCentavos": 4990,
+    "precoAntigoCentavos": null,
+    "imagem": "/imagens/chinelo-2.jpg",
+    "galeria": [
+      "/imagens/chinelo-2.jpg",
+      "/imagens/chinelo-1.jpg"
+    ],
+    "tag": "Mais vendido",
+    "categoria": "Feminino",
+    "colecao": "Personalizados",
+    "avaliacaoDecimas": 50,
+    "totalAvaliacoes": 214,
+    "maisVendido": true,
+    "lancamento": false,
+    "oferta": false,
+    "descricaoCurta": "Estampa personalizada",
+    "descricaoLonga": "Chinelo com estampa personalizada de alta definição. Escolha seu tamanho e leve conforto premium com o toque exclusivo She Chinelos.",
+    "materiais": "Base anatômica em EVA de alta densidade, tira personalizável com impressão UV e acabamento acetinado.",
+    "cores": [
+      { "nome": "Bege Areia", "hex": "#e8d5b7" },
+      { "nome": "Rosé", "hex": "#d98fae" },
+      { "nome": "Preto Elegante", "hex": "#3b3540" }
+    ]
+  },
+  {
+    "id": "p3",
+    "sku": "SC-P3",
+    "slug": "chinelo-casual-confort",
+    "nome": "Chinelo Casual Confort",
+    "precoCentavos": 3490,
+    "precoAntigoCentavos": 4490,
+    "imagem": "/imagens/chinelo-1.jpg",
+    "galeria": [
+      "/imagens/chinelo-1.jpg",
+      "/imagens/chinelo-2.jpg"
+    ],
+    "tag": "Promoção",
+    "categoria": "Feminino",
+    "colecao": "Essenciais",
+    "avaliacaoDecimas": 47,
+    "totalAvaliacoes": 96,
+    "maisVendido": false,
+    "lancamento": false,
+    "oferta": true,
+    "descricaoCurta": "Solado macio antiderrapante",
+    "descricaoLonga": "Ideal para o uso casual de todos os dias, com solado macio antiderrapante que garante segurança e bem-estar a cada passo.",
+    "materiais": "Palmilha massageadora em EVA, tira flexível e solado com textura antiderrapante.",
+    "cores": [
+      { "nome": "Menta Suave", "hex": "#b8e0cf" },
+      { "nome": "Areia", "hex": "#e6d9c3" }
+    ]
+  },
+  {
+    "id": "p4",
+    "sku": "SC-P4",
+    "slug": "chinelo-edicao-especial",
+    "nome": "Chinelo Edição Especial",
+    "precoCentavos": 5490,
+    "precoAntigoCentavos": null,
+    "imagem": "/imagens/chinelo-2.jpg",
+    "galeria": [
+      "/imagens/chinelo-2.jpg",
+      "/imagens/chinelo-1.jpg"
+    ],
+    "tag": null,
+    "categoria": "Feminino",
+    "colecao": "Autorais",
+    "avaliacaoDecimas": 48,
+    "totalAvaliacoes": 63,
+    "maisVendido": false,
+    "lancamento": true,
+    "oferta": false,
+    "descricaoCurta": "Design exclusivo She Chinelos",
+    "descricaoLonga": "Design exclusivo da coleção She Chinelos, produzido em material premium com acabamento reforçado. Uma edição para quem busca exclusividade.",
+    "materiais": "EVA premium de alta resistência, detalhes metálicos na tira e palmilha com revestimento suave ao toque.",
+    "cores": [
+      { "nome": "Vinho", "hex": "#9c4a6b" },
+      { "nome": "Dourado Champagne", "hex": "#d9b36c" }
+    ]
+  },
+  {
+    "id": "p5",
+    "sku": "SC-P5",
+    "slug": "chinelo-infantil-divertido",
+    "nome": "Chinelo Infantil Divertido",
+    "precoCentavos": 2990,
+    "precoAntigoCentavos": null,
+    "imagem": "/imagens/chinelo-2.jpg",
+    "galeria": [
+      "/imagens/chinelo-2.jpg",
+      "/imagens/chinelo-1.jpg"
+    ],
+    "tag": null,
+    "categoria": "Infantil",
+    "colecao": "Kids",
+    "avaliacaoDecimas": 49,
+    "totalAvaliacoes": 87,
+    "maisVendido": false,
+    "lancamento": true,
+    "oferta": false,
+    "descricaoCurta": "Tamanhos infantis",
+    "descricaoLonga": "Conforto e diversão para os pequenos! Estampas alegres, material leve e resistente, perfeito para brincar com segurança.",
+    "materiais": "EVA leve e flexível sem bordas cortantes, tira macia e solado com aderência para brincadeiras.",
+    "cores": [
+      { "nome": "Azul Céu", "hex": "#8ecae6" },
+      { "nome": "Coral", "hex": "#ff9b85" },
+      { "nome": "Amarelo Sol", "hex": "#ffd166" }
+    ]
+  },
+  {
+    "id": "p6",
+    "sku": "SC-P6",
+    "slug": "kit-casal-matching",
+    "nome": "Kit Casal Matching",
+    "precoCentavos": 7990,
+    "precoAntigoCentavos": null,
+    "imagem": "/imagens/chinelo-1.jpg",
+    "galeria": [
+      "/imagens/chinelo-1.jpg",
+      "/imagens/chinelo-2.jpg"
+    ],
+    "tag": "Novo",
+    "categoria": "Feminino",
+    "colecao": "Casal",
+    "avaliacaoDecimas": 48,
+    "totalAvaliacoes": 74,
+    "maisVendido": true,
+    "lancamento": true,
+    "oferta": false,
+    "descricaoCurta": "2 pares personalizados",
+    "descricaoLonga": "Dois pares com estampas combinando para você e seu amor. Personalização inclusa nos dois pares do kit.",
+    "materiais": "Dois pares em EVA acolchoado com estampas coordenadas e tiras reforçadas.",
+    "cores": [
+      { "nome": "Rosa & Areia", "hex": "#e87aa8" },
+      { "nome": "Azul & Areia", "hex": "#8ecae6" }
+    ]
+  },
+  {
+    "id": "p7",
+    "sku": "SC-P7",
+    "slug": "chinelo-praia-verao",
+    "nome": "Chinelo Praia Verão",
+    "precoCentavos": 3290,
+    "precoAntigoCentavos": null,
+    "imagem": "/imagens/chinelo-1.jpg",
+    "galeria": [
+      "/imagens/chinelo-1.jpg",
+      "/imagens/chinelo-2.jpg"
+    ],
+    "tag": null,
+    "categoria": "Feminino",
+    "colecao": "Verão",
+    "avaliacaoDecimas": 46,
+    "totalAvaliacoes": 105,
+    "maisVendido": false,
+    "lancamento": false,
+    "oferta": true,
+    "descricaoCurta": "Resistente à água",
+    "descricaoLonga": "Companheiro ideal para praia e piscina: material resistente à água, secagem rápida e solado que não marca areia.",
+    "materiais": "EVA impermeável de secagem rápida, palmilha com canais de drenagem e solado antiderrapante.",
+    "cores": [
+      { "nome": "Turquesa", "hex": "#62c2c0" },
+      { "nome": "Coral", "hex": "#ff9b85" }
+    ]
+  },
+  {
+    "id": "p8",
+    "sku": "SC-P8",
+    "slug": "chinelo-classico-basico",
+    "nome": "Chinelo Clássico Básico",
+    "precoCentavos": 2290,
+    "precoAntigoCentavos": 2790,
+    "imagem": "/imagens/chinelo-2.jpg",
+    "galeria": [
+      "/imagens/chinelo-2.jpg",
+      "/imagens/chinelo-1.jpg"
+    ],
+    "tag": "Promoção",
+    "categoria": "Infantil",
+    "colecao": "Essenciais",
+    "avaliacaoDecimas": 47,
+    "totalAvaliacoes": 152,
+    "maisVendido": false,
+    "lancamento": false,
+    "oferta": true,
+    "descricaoCurta": "O conforto de sempre",
+    "descricaoLonga": "O clássico que nunca sai de moda: modelo básico, leve e confortável, com aquele preço que cabe no bolso.",
+    "materiais": "EVA macio, tira simples reforçada e solado leve com boa aderência.",
+    "cores": [
+      { "nome": "Branco", "hex": "#f4f0eb" },
+      { "nome": "Rosa Claro", "hex": "#f7c6dc" }
+    ]
+  }
+]

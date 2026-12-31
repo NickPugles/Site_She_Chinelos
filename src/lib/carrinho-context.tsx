@@ -39,7 +39,6 @@ function assinar(ouvinte: () => void): () => void {
     window.addEventListener("storage", sincronizar);
   }
   ouvintes.add(ouvinte);
-
   return () => {
     ouvintes.delete(ouvinte);
     if (ouvintes.size === 0) {
@@ -72,28 +71,28 @@ export function CarrinhoProvider({ children }: { children: ReactNode }) {
 
   const valor = useMemo<Carrinho>(() => {
     const itemNo = (chave: string) => (lista: ItemCarrinho[]) =>
-      lista.find((item) => chaveDoItem(item.id, item.tamanho) === chave);
+      lista.find((item) => chaveDoItem(item.id, item.tamanho, item.cor) === chave);
 
     return {
       itens,
       total: itens.reduce((soma, item) => soma + item.qtd, 0),
       adicionar: (item) =>
         alterar((lista) => {
-          const chave = chaveDoItem(item.id, item.tamanho);
+          const chave = chaveDoItem(item.id, item.tamanho, item.cor);
           const existente = itemNo(chave)(lista);
-          const qtd = item.qtd ?? 1;
-
+          const qtd = Math.max(1, Math.min(99, item.qtd ?? 1));
           if (!existente) return [...lista, { ...item, qtd }];
-
           return lista.map((atual) =>
-            atual === existente ? { ...atual, qtd: atual.qtd + qtd } : atual,
+            atual === existente
+              ? { ...atual, qtd: Math.min(99, atual.qtd + qtd) }
+              : atual,
           );
         }),
       definirQuantidade: (chave, qtd) =>
         alterar((lista) =>
           lista.map((item) =>
-            chaveDoItem(item.id, item.tamanho) === chave
-              ? { ...item, qtd: Math.max(1, qtd) }
+            chaveDoItem(item.id, item.tamanho, item.cor) === chave
+              ? { ...item, qtd: Math.max(1, Math.min(99, qtd)) }
               : item,
           ),
         ),
@@ -101,32 +100,27 @@ export function CarrinhoProvider({ children }: { children: ReactNode }) {
         alterar((lista) => {
           const item = itemNo(chave)(lista);
           if (!item) return lista;
-
           return lista.map((atual) =>
             atual === item
-              ? { ...atual, qtd: Math.max(1, atual.qtd + delta) }
+              ? { ...atual, qtd: Math.max(1, Math.min(99, atual.qtd + delta)) }
               : atual,
           );
         }),
       remover: (chave) =>
         alterar((lista) =>
-          lista.filter((item) => chaveDoItem(item.id, item.tamanho) !== chave),
+          lista.filter((item) => chaveDoItem(item.id, item.tamanho, item.cor) !== chave),
         ),
       limpar: () => alterar(() => []),
     };
   }, [itens]);
 
-  return (
-    <ContextoCarrinho.Provider value={valor}>{children}</ContextoCarrinho.Provider>
-  );
+  return <ContextoCarrinho.Provider value={valor}>{children}</ContextoCarrinho.Provider>;
 }
 
 export function useCarrinho(): Carrinho {
   const contexto = useContext(ContextoCarrinho);
-
   if (!contexto) {
     throw new Error("useCarrinho precisa estar dentro de <CarrinhoProvider>");
   }
-
   return contexto;
 }
